@@ -17,7 +17,7 @@ func (s *Server) RunNodeJs() error {
 	}
 	file := os.NewFile(uintptr(nodeChannelFdInt), "/glsp/NODE_CHANNEL_FD")
 
-	s.Log.Notice("listening for Node.js IPC connections")
+	s.Log.Info("listening for Node.js IPC connections")
 	s.ServeStream(file, nil)
 	return nil
 }

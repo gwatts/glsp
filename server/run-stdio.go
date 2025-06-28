@@ -6,7 +6,7 @@ import (
 )
 
 func (s *Server) RunStdio() error {
-	s.Log.Notice("reading from stdin, writing to stdout")
+	s.Log.Info("reading from stdin, writing to stdout")
 	s.ServeStream(Stdio{}, nil)
 	return nil
 }
