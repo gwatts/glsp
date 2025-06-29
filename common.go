@@ -16,6 +16,8 @@ type Context struct {
 	Context contextpkg.Context // can be nil
 }
 
-type Handler interface {
+type RPCHandler interface {
 	Handle(context *Context) (result any, validMethod bool, validParams bool, err error)
+	IsInitialized() bool
+	SetInitialized(initialized bool)
 }
