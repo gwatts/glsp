@@ -27,7 +27,8 @@ func (self *Server) handle(context contextpkg.Context, connection *jsonrpc2.Conn
 				self.Log.Error(err.Error())
 			}
 		},
-		Context: context,
+		Context:          context,
+		Protocol_Version: self.Handler.GetVersion(),
 	}
 
 	if request.Params != nil {

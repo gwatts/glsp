@@ -14,9 +14,10 @@ var DefaultTimeout = time.Minute
 //
 
 type Server struct {
-	Handler     glsp.RPCHandler
-	LogBaseName string
-	Debug       bool
+	Handler         glsp.RPCHandler
+	LogBaseName     string
+	Debug           bool
+	ProtocolVersion glsp.LspProtocolVersion
 
 	Log              commonlog.Logger
 	Timeout          time.Duration
