@@ -12,7 +12,7 @@ import (
 const MethodInitialize = Method("initialize")
 
 // Returns: InitializeResult | InitializeError
-type InitializeFunc[P InitializeParams_316 | InitializeParams_317] func(context *glsp.Context, params *P) (any, error)
+type InitializeFunc[P InitializeParams_316 | InitializeParams_317, R InitializeResult_316 | InitializeResult_317] func(context *glsp.Context, params *P) (*R, error)
 
 type InitializeParams_316 struct {
 	WorkDoneProgressParams

@@ -14,7 +14,7 @@ type Handler_317 struct {
 	Progress      ProgressFunc
 
 	// General Messages
-	Initialize  InitializeFunc[InitializeParams_317]
+	Initialize  InitializeFunc[InitializeParams_317, InitializeResult_317]
 	Initialized InitializedFunc
 	Shutdown    ShutdownFunc
 	Exit        ExitFunc
