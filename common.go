@@ -5,6 +5,13 @@ import (
 	"encoding/json"
 )
 
+type LspProtocolVersion int
+
+const (
+	Protocol_3_16 LspProtocolVersion = iota
+	Protocol_3_17
+)
+
 type NotifyFunc func(method string, params any)
 type CallFunc func(method string, params any, result any)
 
@@ -20,4 +27,5 @@ type RPCHandler interface {
 	Handle(context *Context) (result any, validMethod bool, validParams bool, err error)
 	IsInitialized() bool
 	SetInitialized(initialized bool)
+	GetVersion() LspProtocolVersion
 }

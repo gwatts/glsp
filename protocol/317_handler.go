@@ -992,3 +992,7 @@ func (h *Handler_317) CreateServerCapabilities() ServerCapabilities_317 {
 
 	return capabilities
 }
+
+func (h *Handler_317) GetVersion() glsp.LspProtocolVersion {
+	return glsp.Protocol_3_17
+}
