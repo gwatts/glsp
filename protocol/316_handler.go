@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"github.com/tliron/glsp"
+	"github.com/tliron/glsp/protocol/translation"
 )
 
 type Handler_316 struct {
@@ -91,82 +92,82 @@ func (h *Handler_316) GetMethodMap() map[Method]glsp.HandlerInterface {
 
 	return map[Method]glsp.HandlerInterface{
 		// Base Protocol
-		MethodCancelRequest: glsp.NewNotificationHandler(h.CancelRequest),
-		MethodProgress:      glsp.NewNotificationHandler(h.Progress),
-		MethodInitialize:    glsp.NewTypedHandler(h.Initialize),
-		MethodInitialized:   glsp.NewNotificationHandler(h.Initialized),
-		MethodShutdown:      glsp.NewContextOnlyHandler(h.Shutdown),
-		MethodExit:          glsp.NewContextOnlyHandler(h.Exit),
-		MethodLogTrace:      glsp.NewNotificationHandler(h.LogTrace),
-		MethodSetTrace:      glsp.NewNotificationHandler(h.SetTrace),
+		MethodCancelRequest: translation.NewNotificationHandler(h.CancelRequest),
+		MethodProgress:      translation.NewNotificationHandler(h.Progress),
+		MethodInitialize:    translation.NewTypedHandler(h.Initialize),
+		MethodInitialized:   translation.NewNotificationHandler(h.Initialized),
+		MethodShutdown:      translation.NewContextOnlyHandler(h.Shutdown),
+		MethodExit:          translation.NewContextOnlyHandler(h.Exit),
+		MethodLogTrace:      translation.NewNotificationHandler(h.LogTrace),
+		MethodSetTrace:      translation.NewNotificationHandler(h.SetTrace),
 
 		// Window
-		MethodWindowWorkDoneProgressCancel: glsp.NewNotificationHandler(h.WindowWorkDoneProgressCancel),
+		MethodWindowWorkDoneProgressCancel: translation.NewNotificationHandler(h.WindowWorkDoneProgressCancel),
 
 		// Workspace
-		MethodWorkspaceDidChangeWorkspaceFolders: glsp.NewNotificationHandler(h.WorkspaceDidChangeWorkspaceFolders),
-		MethodWorkspaceDidChangeConfiguration:    glsp.NewNotificationHandler(h.WorkspaceDidChangeConfiguration),
-		MethodWorkspaceDidChangeWatchedFiles:     glsp.NewNotificationHandler(h.WorkspaceDidChangeWatchedFiles),
-		MethodWorkspaceSymbol:                    glsp.NewTypedHandler(h.WorkspaceSymbol),
-		MethodWorkspaceExecuteCommand:            glsp.NewTypedHandler(h.WorkspaceExecuteCommand),
-		MethodWorkspaceWillCreateFiles:           glsp.NewTypedHandler(h.WorkspaceWillCreateFiles),
-		MethodWorkspaceDidCreateFiles:            glsp.NewNotificationHandler(h.WorkspaceDidCreateFiles),
-		MethodWorkspaceWillRenameFiles:           glsp.NewTypedHandler(h.WorkspaceWillRenameFiles),
-		MethodWorkspaceDidRenameFiles:            glsp.NewNotificationHandler(h.WorkspaceDidRenameFiles),
-		MethodWorkspaceWillDeleteFiles:           glsp.NewTypedHandler(h.WorkspaceWillDeleteFiles),
-		MethodWorkspaceDidDeleteFiles:            glsp.NewNotificationHandler(h.WorkspaceDidDeleteFiles),
-		MethodWorkspaceSemanticTokensRefresh:     glsp.NewContextOnlyHandler(h.WorkspaceSemanticTokensRefresh),
+		MethodWorkspaceDidChangeWorkspaceFolders: translation.NewNotificationHandler(h.WorkspaceDidChangeWorkspaceFolders),
+		MethodWorkspaceDidChangeConfiguration:    translation.NewNotificationHandler(h.WorkspaceDidChangeConfiguration),
+		MethodWorkspaceDidChangeWatchedFiles:     translation.NewNotificationHandler(h.WorkspaceDidChangeWatchedFiles),
+		MethodWorkspaceSymbol:                    translation.NewTypedHandler(h.WorkspaceSymbol),
+		MethodWorkspaceExecuteCommand:            translation.NewTypedHandler(h.WorkspaceExecuteCommand),
+		MethodWorkspaceWillCreateFiles:           translation.NewTypedHandler(h.WorkspaceWillCreateFiles),
+		MethodWorkspaceDidCreateFiles:            translation.NewNotificationHandler(h.WorkspaceDidCreateFiles),
+		MethodWorkspaceWillRenameFiles:           translation.NewTypedHandler(h.WorkspaceWillRenameFiles),
+		MethodWorkspaceDidRenameFiles:            translation.NewNotificationHandler(h.WorkspaceDidRenameFiles),
+		MethodWorkspaceWillDeleteFiles:           translation.NewTypedHandler(h.WorkspaceWillDeleteFiles),
+		MethodWorkspaceDidDeleteFiles:            translation.NewNotificationHandler(h.WorkspaceDidDeleteFiles),
+		MethodWorkspaceSemanticTokensRefresh:     translation.NewContextOnlyHandler(h.WorkspaceSemanticTokensRefresh),
 
 		// Text Document Synchronization
-		MethodTextDocumentDidOpen:           glsp.NewNotificationHandler(h.TextDocumentDidOpen),
-		MethodTextDocumentDidChange:         glsp.NewNotificationHandler(h.TextDocumentDidChange),
-		MethodTextDocumentWillSave:          glsp.NewNotificationHandler(h.TextDocumentWillSave),
-		MethodTextDocumentWillSaveWaitUntil: glsp.NewTypedHandler(h.TextDocumentWillSaveWaitUntil),
-		MethodTextDocumentDidSave:           glsp.NewNotificationHandler(h.TextDocumentDidSave),
-		MethodTextDocumentDidClose:          glsp.NewNotificationHandler(h.TextDocumentDidClose),
+		MethodTextDocumentDidOpen:           translation.NewNotificationHandler(h.TextDocumentDidOpen),
+		MethodTextDocumentDidChange:         translation.NewNotificationHandler(h.TextDocumentDidChange),
+		MethodTextDocumentWillSave:          translation.NewNotificationHandler(h.TextDocumentWillSave),
+		MethodTextDocumentWillSaveWaitUntil: translation.NewTypedHandler(h.TextDocumentWillSaveWaitUntil),
+		MethodTextDocumentDidSave:           translation.NewNotificationHandler(h.TextDocumentDidSave),
+		MethodTextDocumentDidClose:          translation.NewNotificationHandler(h.TextDocumentDidClose),
 
 		// Language Features
-		MethodTextDocumentCompletion:              glsp.NewTypedHandler(h.TextDocumentCompletion),
-		MethodCompletionItemResolve:               glsp.NewTypedHandler(h.CompletionItemResolve),
-		MethodTextDocumentHover:                   glsp.NewTypedHandler(h.TextDocumentHover),
-		MethodTextDocumentSignatureHelp:           glsp.NewTypedHandler(h.TextDocumentSignatureHelp),
-		MethodTextDocumentDeclaration:             glsp.NewTypedHandler(h.TextDocumentDeclaration),
-		MethodTextDocumentDefinition:              glsp.NewTypedHandler(h.TextDocumentDefinition),
-		MethodTextDocumentTypeDefinition:          glsp.NewTypedHandler(h.TextDocumentTypeDefinition),
-		MethodTextDocumentImplementation:          glsp.NewTypedHandler(h.TextDocumentImplementation),
-		MethodTextDocumentReferences:              glsp.NewTypedHandler(h.TextDocumentReferences),
-		MethodTextDocumentDocumentHighlight:       glsp.NewTypedHandler(h.TextDocumentDocumentHighlight),
-		MethodTextDocumentDocumentSymbol:          glsp.NewTypedHandler(h.TextDocumentDocumentSymbol),
-		MethodTextDocumentCodeAction:              glsp.NewTypedHandler(h.TextDocumentCodeAction),
-		MethodCodeActionResolve:                   glsp.NewTypedHandler(h.CodeActionResolve),
-		MethodTextDocumentCodeLens:                glsp.NewTypedHandler(h.TextDocumentCodeLens),
-		MethodCodeLensResolve:                     glsp.NewTypedHandler(h.CodeLensResolve),
-		MethodTextDocumentDocumentLink:            glsp.NewTypedHandler(h.TextDocumentDocumentLink),
-		MethodDocumentLinkResolve:                 glsp.NewTypedHandler(h.DocumentLinkResolve),
-		MethodTextDocumentColor:                   glsp.NewTypedHandler(h.TextDocumentColor),
-		MethodTextDocumentColorPresentation:       glsp.NewTypedHandler(h.TextDocumentColorPresentation),
-		MethodTextDocumentFormatting:              glsp.NewTypedHandler(h.TextDocumentFormatting),
-		MethodTextDocumentRangeFormatting:         glsp.NewTypedHandler(h.TextDocumentRangeFormatting),
-		MethodTextDocumentOnTypeFormatting:        glsp.NewTypedHandler(h.TextDocumentOnTypeFormatting),
-		MethodTextDocumentRename:                  glsp.NewTypedHandler(h.TextDocumentRename),
-		MethodTextDocumentPrepareRename:           glsp.NewTypedHandler(h.TextDocumentPrepareRename),
-		MethodTextDocumentFoldingRange:            glsp.NewTypedHandler(h.TextDocumentFoldingRange),
-		MethodTextDocumentSelectionRange:          glsp.NewTypedHandler(h.TextDocumentSelectionRange),
-		MethodTextDocumentPrepareCallHierarchy:    glsp.NewTypedHandler(h.TextDocumentPrepareCallHierarchy),
-		MethodCallHierarchyIncomingCalls:          glsp.NewTypedHandler(h.CallHierarchyIncomingCalls),
-		MethodCallHierarchyOutgoingCalls:          glsp.NewTypedHandler(h.CallHierarchyOutgoingCalls),
-		MethodTextDocumentSemanticTokensFull:      glsp.NewTypedHandler(h.TextDocumentSemanticTokensFull),
-		MethodTextDocumentSemanticTokensFullDelta: glsp.NewTypedHandler(h.TextDocumentSemanticTokensFullDelta),
-		MethodTextDocumentSemanticTokensRange:     glsp.NewTypedHandler(h.TextDocumentSemanticTokensRange),
-		MethodTextDocumentLinkedEditingRange:      glsp.NewTypedHandler(h.TextDocumentLinkedEditingRange),
-		MethodTextDocumentMoniker:                 glsp.NewTypedHandler(h.TextDocumentMoniker),
+		MethodTextDocumentCompletion:              translation.NewTypedHandler(h.TextDocumentCompletion),
+		MethodCompletionItemResolve:               translation.NewTypedHandler(h.CompletionItemResolve),
+		MethodTextDocumentHover:                   translation.NewTypedHandler(h.TextDocumentHover),
+		MethodTextDocumentSignatureHelp:           translation.NewTypedHandler(h.TextDocumentSignatureHelp),
+		MethodTextDocumentDeclaration:             translation.NewTypedHandler(h.TextDocumentDeclaration),
+		MethodTextDocumentDefinition:              translation.NewTypedHandler(h.TextDocumentDefinition),
+		MethodTextDocumentTypeDefinition:          translation.NewTypedHandler(h.TextDocumentTypeDefinition),
+		MethodTextDocumentImplementation:          translation.NewTypedHandler(h.TextDocumentImplementation),
+		MethodTextDocumentReferences:              translation.NewTypedHandler(h.TextDocumentReferences),
+		MethodTextDocumentDocumentHighlight:       translation.NewTypedHandler(h.TextDocumentDocumentHighlight),
+		MethodTextDocumentDocumentSymbol:          translation.NewTypedHandler(h.TextDocumentDocumentSymbol),
+		MethodTextDocumentCodeAction:              translation.NewTypedHandler(h.TextDocumentCodeAction),
+		MethodCodeActionResolve:                   translation.NewTypedHandler(h.CodeActionResolve),
+		MethodTextDocumentCodeLens:                translation.NewTypedHandler(h.TextDocumentCodeLens),
+		MethodCodeLensResolve:                     translation.NewTypedHandler(h.CodeLensResolve),
+		MethodTextDocumentDocumentLink:            translation.NewTypedHandler(h.TextDocumentDocumentLink),
+		MethodDocumentLinkResolve:                 translation.NewTypedHandler(h.DocumentLinkResolve),
+		MethodTextDocumentColor:                   translation.NewTypedHandler(h.TextDocumentColor),
+		MethodTextDocumentColorPresentation:       translation.NewTypedHandler(h.TextDocumentColorPresentation),
+		MethodTextDocumentFormatting:              translation.NewTypedHandler(h.TextDocumentFormatting),
+		MethodTextDocumentRangeFormatting:         translation.NewTypedHandler(h.TextDocumentRangeFormatting),
+		MethodTextDocumentOnTypeFormatting:        translation.NewTypedHandler(h.TextDocumentOnTypeFormatting),
+		MethodTextDocumentRename:                  translation.NewTypedHandler(h.TextDocumentRename),
+		MethodTextDocumentPrepareRename:           translation.NewTypedHandler(h.TextDocumentPrepareRename),
+		MethodTextDocumentFoldingRange:            translation.NewTypedHandler(h.TextDocumentFoldingRange),
+		MethodTextDocumentSelectionRange:          translation.NewTypedHandler(h.TextDocumentSelectionRange),
+		MethodTextDocumentPrepareCallHierarchy:    translation.NewTypedHandler(h.TextDocumentPrepareCallHierarchy),
+		MethodCallHierarchyIncomingCalls:          translation.NewTypedHandler(h.CallHierarchyIncomingCalls),
+		MethodCallHierarchyOutgoingCalls:          translation.NewTypedHandler(h.CallHierarchyOutgoingCalls),
+		MethodTextDocumentSemanticTokensFull:      translation.NewTypedHandler(h.TextDocumentSemanticTokensFull),
+		MethodTextDocumentSemanticTokensFullDelta: translation.NewTypedHandler(h.TextDocumentSemanticTokensFullDelta),
+		MethodTextDocumentSemanticTokensRange:     translation.NewTypedHandler(h.TextDocumentSemanticTokensRange),
+		MethodTextDocumentLinkedEditingRange:      translation.NewTypedHandler(h.TextDocumentLinkedEditingRange),
+		MethodTextDocumentMoniker:                 translation.NewTypedHandler(h.TextDocumentMoniker),
 	}
 }
 
 func (h *Handler_316) GetCustomMethods() map[string]glsp.HandlerInterface {
 	var customMethods = make(map[string]glsp.HandlerInterface)
 	for method, handler := range h.CustomMethod {
-		customMethods[method] = glsp.NewCustomHandler(handler.Func)
+		customMethods[method] = translation.NewCustomHandler(handler.Func)
 	}
 	return customMethods
 }

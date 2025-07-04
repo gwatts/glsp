@@ -7,8 +7,7 @@ import (
 )
 
 type CustomMethodHandler struct {
-	Func CustomMethodFunc
-	// This field should be private however it is used in both versions of the protocol
+	Func   CustomMethodFunc
 	params json.RawMessage
 }
 

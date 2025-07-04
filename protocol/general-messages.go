@@ -79,7 +79,7 @@ type InitializeParams_316 struct {
 	/**
 	 * The capabilities provided by the client (editor or tool)
 	 */
-	Capabilities ClientCapabilities `json:"capabilities"`
+	Capabilities ClientCapabilities_317 `json:"capabilities"`
 
 	/**
 	 * The initial trace setting. If omitted trace is disabled ('off').
@@ -367,7 +367,7 @@ type ClientCapabilities_316 struct {
 	/**
 	 * Text document specific client capabilities.
 	 */
-	TextDocument *TextDocumentClientCapabilities `json:"textDocument,omitempty"`
+	TextDocument *TextDocumentClientCapabilities_317 `json:"textDocument,omitempty"`
 
 	/**
 	 * Window specific client capabilities.
@@ -424,7 +424,7 @@ type ClientCapabilities_316 struct {
 	Experimental any `json:"experimental,omitempty"`
 }
 
-func (h *ClientCapabilities) SupportsSymbolKind(kind SymbolKind) bool {
+func (h *ClientCapabilities_317) SupportsSymbolKind(kind SymbolKind) bool {
 	var kinds []SymbolKind
 	if (h.TextDocument != nil) && (h.TextDocument.DocumentSymbol != nil) && (h.TextDocument.DocumentSymbol.SymbolKind != nil) {
 		kinds = h.TextDocument.DocumentSymbol.SymbolKind.ValueSet
@@ -1162,19 +1162,19 @@ type InitializeParams_317 struct {
 	/**
 	 * The capabilities provided by the client (editor or tool)
 	 */
-	Capabilities ClientCapabilities `json:"capabilities"`
+	Capabilities ClientCapabilities_317 `json:"capabilities"`
 }
 
-type ClientCapabilities struct {
+type ClientCapabilities_317 struct {
 	ClientCapabilities_316
 
-	TextDocument *TextDocumentClientCapabilities `json:"textDocument,omitempty"`
+	TextDocument *TextDocumentClientCapabilities_317 `json:"textDocument,omitempty"`
 }
 
 /**
  * Text document specific client capabilities.
  */
-type TextDocumentClientCapabilities struct {
+type TextDocumentClientCapabilities_317 struct {
 	TextDocumentClientCapabilities_316
 
 	/**
