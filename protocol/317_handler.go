@@ -1,11 +1,10 @@
 package protocol
 
 import (
-	"encoding/json"
-	"errors"
 	"sync"
 
 	"github.com/tliron/glsp"
+	"github.com/tliron/glsp/protocol/translation"
 )
 
 type Handler_317 struct {
@@ -90,650 +89,89 @@ type Handler_317 struct {
 	lock        sync.Mutex
 }
 
-func (h *Handler_317) Handle(context *glsp.Context) (r any, validMethod bool, validParams bool, err error) {
-	if !h.IsInitialized() && (context.Method != MethodInitialize) {
-		return nil, true, true, errors.New("server not initialized")
+func (h *Handler_317) GetMethodMap() map[Method]glsp.HandlerInterface {
+
+	return map[Method]glsp.HandlerInterface{
+		// Base Protocol
+		MethodCancelRequest: translation.NewNotificationHandler(h.CancelRequest),
+		MethodProgress:      translation.NewNotificationHandler(h.Progress),
+		MethodInitialize:    translation.NewTypedHandler(h.Initialize),
+		MethodInitialized:   translation.NewNotificationHandler(h.Initialized),
+		MethodShutdown:      translation.NewContextOnlyHandler(h.Shutdown),
+		MethodExit:          translation.NewContextOnlyHandler(h.Exit),
+		MethodLogTrace:      translation.NewNotificationHandler(h.LogTrace),
+		MethodSetTrace:      translation.NewNotificationHandler(h.SetTrace),
+
+		// Window
+		MethodWindowWorkDoneProgressCancel: translation.NewNotificationHandler(h.WindowWorkDoneProgressCancel),
+
+		// Workspace
+		MethodWorkspaceDidChangeWorkspaceFolders: translation.NewNotificationHandler(h.WorkspaceDidChangeWorkspaceFolders),
+		MethodWorkspaceDidChangeConfiguration:    translation.NewNotificationHandler(h.WorkspaceDidChangeConfiguration),
+		MethodWorkspaceDidChangeWatchedFiles:     translation.NewNotificationHandler(h.WorkspaceDidChangeWatchedFiles),
+		MethodWorkspaceSymbol:                    translation.NewTypedHandler(h.WorkspaceSymbol),
+		MethodWorkspaceExecuteCommand:            translation.NewTypedHandler(h.WorkspaceExecuteCommand),
+		MethodWorkspaceWillCreateFiles:           translation.NewTypedHandler(h.WorkspaceWillCreateFiles),
+		MethodWorkspaceDidCreateFiles:            translation.NewNotificationHandler(h.WorkspaceDidCreateFiles),
+		MethodWorkspaceWillRenameFiles:           translation.NewTypedHandler(h.WorkspaceWillRenameFiles),
+		MethodWorkspaceDidRenameFiles:            translation.NewNotificationHandler(h.WorkspaceDidRenameFiles),
+		MethodWorkspaceWillDeleteFiles:           translation.NewTypedHandler(h.WorkspaceWillDeleteFiles),
+		MethodWorkspaceDidDeleteFiles:            translation.NewNotificationHandler(h.WorkspaceDidDeleteFiles),
+		MethodWorkspaceSemanticTokensRefresh:     translation.NewContextOnlyHandler(h.WorkspaceSemanticTokensRefresh),
+
+		// Text Document Synchronization
+		MethodTextDocumentDidOpen:           translation.NewNotificationHandler(h.TextDocumentDidOpen),
+		MethodTextDocumentDidChange:         translation.NewNotificationHandler(h.TextDocumentDidChange),
+		MethodTextDocumentWillSave:          translation.NewNotificationHandler(h.TextDocumentWillSave),
+		MethodTextDocumentWillSaveWaitUntil: translation.NewTypedHandler(h.TextDocumentWillSaveWaitUntil),
+		MethodTextDocumentDidSave:           translation.NewNotificationHandler(h.TextDocumentDidSave),
+		MethodTextDocumentDidClose:          translation.NewNotificationHandler(h.TextDocumentDidClose),
+
+		// Language Features
+		MethodTextDocumentCompletion:              translation.NewTypedHandler(h.TextDocumentCompletion),
+		MethodCompletionItemResolve:               translation.NewTypedHandler(h.CompletionItemResolve),
+		MethodTextDocumentHover:                   translation.NewTypedHandler(h.TextDocumentHover),
+		MethodTextDocumentSignatureHelp:           translation.NewTypedHandler(h.TextDocumentSignatureHelp),
+		MethodTextDocumentDeclaration:             translation.NewTypedHandler(h.TextDocumentDeclaration),
+		MethodTextDocumentDefinition:              translation.NewTypedHandler(h.TextDocumentDefinition),
+		MethodTextDocumentTypeDefinition:          translation.NewTypedHandler(h.TextDocumentTypeDefinition),
+		MethodTextDocumentImplementation:          translation.NewTypedHandler(h.TextDocumentImplementation),
+		MethodTextDocumentReferences:              translation.NewTypedHandler(h.TextDocumentReferences),
+		MethodTextDocumentDocumentHighlight:       translation.NewTypedHandler(h.TextDocumentDocumentHighlight),
+		MethodTextDocumentDocumentSymbol:          translation.NewTypedHandler(h.TextDocumentDocumentSymbol),
+		MethodTextDocumentCodeAction:              translation.NewTypedHandler(h.TextDocumentCodeAction),
+		MethodCodeActionResolve:                   translation.NewTypedHandler(h.CodeActionResolve),
+		MethodTextDocumentCodeLens:                translation.NewTypedHandler(h.TextDocumentCodeLens),
+		MethodCodeLensResolve:                     translation.NewTypedHandler(h.CodeLensResolve),
+		MethodTextDocumentDocumentLink:            translation.NewTypedHandler(h.TextDocumentDocumentLink),
+		MethodDocumentLinkResolve:                 translation.NewTypedHandler(h.DocumentLinkResolve),
+		MethodTextDocumentColor:                   translation.NewTypedHandler(h.TextDocumentColor),
+		MethodTextDocumentColorPresentation:       translation.NewTypedHandler(h.TextDocumentColorPresentation),
+		MethodTextDocumentFormatting:              translation.NewTypedHandler(h.TextDocumentFormatting),
+		MethodTextDocumentRangeFormatting:         translation.NewTypedHandler(h.TextDocumentRangeFormatting),
+		MethodTextDocumentOnTypeFormatting:        translation.NewTypedHandler(h.TextDocumentOnTypeFormatting),
+		MethodTextDocumentRename:                  translation.NewTypedHandler(h.TextDocumentRename),
+		MethodTextDocumentPrepareRename:           translation.NewTypedHandler(h.TextDocumentPrepareRename),
+		MethodTextDocumentFoldingRange:            translation.NewTypedHandler(h.TextDocumentFoldingRange),
+		MethodTextDocumentSelectionRange:          translation.NewTypedHandler(h.TextDocumentSelectionRange),
+		MethodTextDocumentPrepareCallHierarchy:    translation.NewTypedHandler(h.TextDocumentPrepareCallHierarchy),
+		MethodCallHierarchyIncomingCalls:          translation.NewTypedHandler(h.CallHierarchyIncomingCalls),
+		MethodCallHierarchyOutgoingCalls:          translation.NewTypedHandler(h.CallHierarchyOutgoingCalls),
+		MethodTextDocumentSemanticTokensFull:      translation.NewTypedHandler(h.TextDocumentSemanticTokensFull),
+		MethodTextDocumentSemanticTokensFullDelta: translation.NewTypedHandler(h.TextDocumentSemanticTokensFullDelta),
+		MethodTextDocumentSemanticTokensRange:     translation.NewTypedHandler(h.TextDocumentSemanticTokensRange),
+		MethodTextDocumentLinkedEditingRange:      translation.NewTypedHandler(h.TextDocumentLinkedEditingRange),
+		MethodTextDocumentMoniker:                 translation.NewTypedHandler(h.TextDocumentMoniker),
+		MethodTextDocumentDiagnostic:              translation.NewTypedHandler(h.TextDocumentDiagnostic),
 	}
-
-	switch context.Method {
-	case MethodCancelRequest:
-		if h.CancelRequest != nil {
-			validMethod = true
-			var params CancelParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.CancelRequest(context, &params)
-			}
-		}
-
-	case MethodProgress:
-		if h.Progress != nil {
-			validMethod = true
-			var params ProgressParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.Progress(context, &params)
-			}
-		}
-
-	// General Messages
-
-	case MethodInitialize:
-		if h.Initialize != nil {
-			validMethod = true
-			var params InitializeParams_317
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				if r, err = h.Initialize(context, &params); err == nil {
-					h.SetInitialized(true)
-				}
-			}
-		}
-
-	case MethodInitialized:
-		if h.Initialized != nil {
-			validMethod = true
-			var params InitializedParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.Initialized(context, &params)
-			}
-		}
-
-	case MethodShutdown:
-		h.SetInitialized(false)
-		if h.Shutdown != nil {
-			validMethod = true
-			validParams = true
-			err = h.Shutdown(context)
-		}
-
-	case MethodExit:
-		// Note that the server will close the connection after we handle it here
-		if h.Exit != nil {
-			validMethod = true
-			validParams = true
-			err = h.Exit(context)
-		}
-
-	case MethodLogTrace:
-		if h.LogTrace != nil {
-			validMethod = true
-			var params LogTraceParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.LogTrace(context, &params)
-			}
-		}
-
-	case MethodSetTrace:
-		if h.SetTrace != nil {
-			validMethod = true
-			var params SetTraceParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.SetTrace(context, &params)
-			}
-		}
-
-	// Window
-
-	case MethodWindowWorkDoneProgressCancel:
-		if h.WindowWorkDoneProgressCancel != nil {
-			validMethod = true
-			var params WorkDoneProgressCancelParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WindowWorkDoneProgressCancel(context, &params)
-			}
-		}
-
-	// Workspace
-
-	case MethodWorkspaceDidChangeWorkspaceFolders:
-		if h.WorkspaceDidChangeWorkspaceFolders != nil {
-			validMethod = true
-			var params DidChangeWorkspaceFoldersParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidChangeWorkspaceFolders(context, &params)
-			}
-		}
-
-	case MethodWorkspaceDidChangeConfiguration:
-		if h.WorkspaceDidChangeConfiguration != nil {
-			validMethod = true
-			var params DidChangeConfigurationParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidChangeConfiguration(context, &params)
-			}
-		}
-
-	case MethodWorkspaceDidChangeWatchedFiles:
-		if h.WorkspaceDidChangeWatchedFiles != nil {
-			validMethod = true
-			var params DidChangeWatchedFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidChangeWatchedFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceSymbol:
-		if h.WorkspaceSymbol != nil {
-			validMethod = true
-			var params WorkspaceSymbolParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.WorkspaceSymbol(context, &params)
-			}
-		}
-
-	case MethodWorkspaceExecuteCommand:
-		if h.WorkspaceExecuteCommand != nil {
-			validMethod = true
-			var params ExecuteCommandParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.WorkspaceExecuteCommand(context, &params)
-			}
-		}
-
-	case MethodWorkspaceWillCreateFiles:
-		if h.WorkspaceWillCreateFiles != nil {
-			validMethod = true
-			var params CreateFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.WorkspaceWillCreateFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceDidCreateFiles:
-		if h.WorkspaceDidCreateFiles != nil {
-			validMethod = true
-			var params CreateFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidCreateFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceWillRenameFiles:
-		if h.WorkspaceWillRenameFiles != nil {
-			validMethod = true
-			var params RenameFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.WorkspaceWillRenameFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceDidRenameFiles:
-		if h.WorkspaceDidRenameFiles != nil {
-			validMethod = true
-			var params RenameFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidRenameFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceWillDeleteFiles:
-		if h.WorkspaceWillDeleteFiles != nil {
-			validMethod = true
-			var params DeleteFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.WorkspaceWillDeleteFiles(context, &params)
-			}
-		}
-
-	case MethodWorkspaceDidDeleteFiles:
-		if h.WorkspaceDidDeleteFiles != nil {
-			validMethod = true
-			var params DeleteFilesParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.WorkspaceDidDeleteFiles(context, &params)
-			}
-		}
-
-	// Text Document Synchronization
-
-	case MethodTextDocumentDidOpen:
-		if h.TextDocumentDidOpen != nil {
-			validMethod = true
-			var params DidOpenTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.TextDocumentDidOpen(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDidChange:
-		if h.TextDocumentDidChange != nil {
-			validMethod = true
-			var params DidChangeTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.TextDocumentDidChange(context, &params)
-			}
-		}
-
-	case MethodTextDocumentWillSave:
-		if h.TextDocumentWillSave != nil {
-			validMethod = true
-			var params WillSaveTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.TextDocumentWillSave(context, &params)
-			}
-		}
-
-	case MethodTextDocumentWillSaveWaitUntil:
-		if h.TextDocumentWillSaveWaitUntil != nil {
-			validMethod = true
-			var params WillSaveTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentWillSaveWaitUntil(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDidSave:
-		if h.TextDocumentDidSave != nil {
-			validMethod = true
-			var params DidSaveTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.TextDocumentDidSave(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDidClose:
-		if h.TextDocumentDidClose != nil {
-			validMethod = true
-			var params DidCloseTextDocumentParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				err = h.TextDocumentDidClose(context, &params)
-			}
-		}
-
-	// Language Features
-
-	case MethodTextDocumentCompletion:
-		if h.TextDocumentCompletion != nil {
-			validMethod = true
-			var params CompletionParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentCompletion(context, &params)
-			}
-		}
-
-	case MethodCompletionItemResolve:
-		if h.CompletionItemResolve != nil {
-			validMethod = true
-			var params CompletionItem
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.CompletionItemResolve(context, &params)
-			}
-		}
-
-	case MethodTextDocumentHover:
-		if h.TextDocumentHover != nil {
-			validMethod = true
-			var params HoverParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentHover(context, &params)
-			}
-		}
-
-	case MethodTextDocumentSignatureHelp:
-		if h.TextDocumentSignatureHelp != nil {
-			validMethod = true
-			var params SignatureHelpParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentSignatureHelp(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDeclaration:
-		if h.TextDocumentDeclaration != nil {
-			validMethod = true
-			var params DeclarationParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDeclaration(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDefinition:
-		if h.TextDocumentDefinition != nil {
-			validMethod = true
-			var params DefinitionParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDefinition(context, &params)
-			}
-		}
-
-	case MethodTextDocumentTypeDefinition:
-		if h.TextDocumentTypeDefinition != nil {
-			validMethod = true
-			var params TypeDefinitionParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentTypeDefinition(context, &params)
-			}
-		}
-
-	case MethodTextDocumentImplementation:
-		if h.TextDocumentImplementation != nil {
-			validMethod = true
-			var params ImplementationParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentImplementation(context, &params)
-			}
-		}
-
-	case MethodTextDocumentReferences:
-		if h.TextDocumentReferences != nil {
-			validMethod = true
-			var params ReferenceParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentReferences(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDocumentHighlight:
-		if h.TextDocumentDocumentHighlight != nil {
-			validMethod = true
-			var params DocumentHighlightParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDocumentHighlight(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDocumentSymbol:
-		if h.TextDocumentDocumentSymbol != nil {
-			validMethod = true
-			var params DocumentSymbolParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDocumentSymbol(context, &params)
-			}
-		}
-
-	case MethodTextDocumentCodeAction:
-		if h.TextDocumentCodeAction != nil {
-			validMethod = true
-			var params CodeActionParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentCodeAction(context, &params)
-			}
-		}
-
-	case MethodCodeActionResolve:
-		if h.CodeActionResolve != nil {
-			validMethod = true
-			var params CodeAction
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.CodeActionResolve(context, &params)
-			}
-		}
-
-	case MethodTextDocumentCodeLens:
-		if h.TextDocumentCodeLens != nil {
-			validMethod = true
-			var params CodeLensParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentCodeLens(context, &params)
-			}
-		}
-
-	case MethodCodeLensResolve:
-		if h.TextDocumentDidClose != nil {
-			validMethod = true
-			var params CodeLens
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.CodeLensResolve(context, &params)
-			}
-		}
-
-	case MethodTextDocumentDocumentLink:
-		if h.TextDocumentDocumentLink != nil {
-			validMethod = true
-			var params DocumentLinkParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDocumentLink(context, &params)
-			}
-		}
-
-	case MethodDocumentLinkResolve:
-		if h.DocumentLinkResolve != nil {
-			validMethod = true
-			var params DocumentLink
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.DocumentLinkResolve(context, &params)
-			}
-		}
-
-	case MethodTextDocumentColor:
-		if h.TextDocumentColor != nil {
-			validMethod = true
-			var params DocumentColorParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentColor(context, &params)
-			}
-		}
-
-	case MethodTextDocumentColorPresentation:
-		if h.TextDocumentColorPresentation != nil {
-			validMethod = true
-			var params ColorPresentationParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentColorPresentation(context, &params)
-			}
-		}
-
-	case MethodTextDocumentFormatting:
-		if h.TextDocumentFormatting != nil {
-			validMethod = true
-			var params DocumentFormattingParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentFormatting(context, &params)
-			}
-		}
-
-	case MethodTextDocumentRangeFormatting:
-		if h.TextDocumentRangeFormatting != nil {
-			validMethod = true
-			var params DocumentRangeFormattingParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentRangeFormatting(context, &params)
-			}
-		}
-
-	case MethodTextDocumentOnTypeFormatting:
-		if h.TextDocumentOnTypeFormatting != nil {
-			validMethod = true
-			var params DocumentOnTypeFormattingParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentOnTypeFormatting(context, &params)
-			}
-		}
-
-	case MethodTextDocumentRename:
-		if h.TextDocumentRename != nil {
-			validMethod = true
-			var params RenameParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentRename(context, &params)
-			}
-		}
-
-	case MethodTextDocumentPrepareRename:
-		if h.TextDocumentPrepareRename != nil {
-			validMethod = true
-			var params PrepareRenameParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentPrepareRename(context, &params)
-			}
-		}
-
-	case MethodTextDocumentFoldingRange:
-		if h.TextDocumentFoldingRange != nil {
-			validMethod = true
-			var params FoldingRangeParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentFoldingRange(context, &params)
-			}
-		}
-
-	case MethodTextDocumentSelectionRange:
-		if h.TextDocumentSelectionRange != nil {
-			validMethod = true
-			var params SelectionRangeParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentSelectionRange(context, &params)
-			}
-		}
-
-	case MethodTextDocumentPrepareCallHierarchy:
-		if h.TextDocumentPrepareCallHierarchy != nil {
-			validMethod = true
-			var params CallHierarchyPrepareParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentPrepareCallHierarchy(context, &params)
-			}
-		}
-
-	case MethodCallHierarchyIncomingCalls:
-		if h.CallHierarchyIncomingCalls != nil {
-			validMethod = true
-			var params CallHierarchyIncomingCallsParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.CallHierarchyIncomingCalls(context, &params)
-			}
-		}
-
-	case MethodCallHierarchyOutgoingCalls:
-		if h.CallHierarchyOutgoingCalls != nil {
-			validMethod = true
-			var params CallHierarchyOutgoingCallsParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.CallHierarchyOutgoingCalls(context, &params)
-			}
-		}
-
-	case MethodTextDocumentSemanticTokensFull:
-		if h.TextDocumentSemanticTokensFull != nil {
-			validMethod = true
-			var params SemanticTokensParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentSemanticTokensFull(context, &params)
-			}
-		}
-
-	case MethodTextDocumentSemanticTokensFullDelta:
-		if h.TextDocumentSemanticTokensFullDelta != nil {
-			validMethod = true
-			var params SemanticTokensDeltaParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentSemanticTokensFullDelta(context, &params)
-			}
-		}
-
-	case MethodTextDocumentSemanticTokensRange:
-		if h.TextDocumentSemanticTokensRange != nil {
-			validMethod = true
-			var params SemanticTokensRangeParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentSemanticTokensRange(context, &params)
-			}
-		}
-
-	case MethodWorkspaceSemanticTokensRefresh:
-		if h.WorkspaceSemanticTokensRefresh != nil {
-			validMethod = true
-			validParams = true
-			err = h.WorkspaceSemanticTokensRefresh(context)
-		}
-
-	case MethodTextDocumentLinkedEditingRange:
-		if h.TextDocumentLinkedEditingRange != nil {
-			validMethod = true
-			var params LinkedEditingRangeParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentLinkedEditingRange(context, &params)
-			}
-		}
-
-	case MethodTextDocumentMoniker:
-		if h.TextDocumentMoniker != nil {
-			validMethod = true
-			var params MonikerParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentMoniker(context, &params)
-			}
-		}
-	case MethodTextDocumentDiagnostic:
-		if h.TextDocumentDiagnostic != nil {
-			validMethod = true
-			var params DocumentDiagnosticParams
-			if err = json.Unmarshal(context.Params, &params); err == nil {
-				validParams = true
-				r, err = h.TextDocumentDiagnostic(context, &params)
-			}
-		}
-
-	default:
-		if h.CustomMethod != nil {
-			if handler, ok := h.CustomMethod[context.Method]; ok && (handler.Func != nil) {
-				validMethod = true
-				if err = json.Unmarshal(context.Params, &handler.params); err == nil {
-					validParams = true
-					r, err = handler.Func(context, handler.params)
-				}
-			}
-		}
+}
+
+func (h *Handler_317) GetCustomMethods() map[string]glsp.HandlerInterface {
+	var customMethods = make(map[string]glsp.HandlerInterface)
+	for method, handler := range h.CustomMethod {
+		customMethods[method] = translation.NewCustomHandler(handler.Func)
 	}
-
-	return
-
+	return customMethods
 }
 
 func (h *Handler_317) IsInitialized() bool {
