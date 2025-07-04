@@ -85,19 +85,16 @@ func (s *Server) HandlerHandle(context *glsp.Context) (r any, validMethod bool, 
 
 	handler, exists := s.Handler.GetMethodMap()[context.Method]
 	if !exists {
-		// Check custom handlers
-		// TODO: Cuctom handlers are not implemented yet
-		// if s.Handler.CustomRequest != nil {
-		// 	if customHandler, ok := h.CustomRequest[context.Method]; ok && customHandler.Func != nil {
-		// 		validMethod = true
-		// 		if err = json.Unmarshal(context.Params, &customHandler.Params); err != nil {
-		// 			return nil, true, false, nil
-		// 		}
-		// 		validParams = true
-		// 		r, err = customHandler.Func(context, customHandler.Params)
-		// 		return r, validMethod, validParams, err
-		// 	}
-		// }
+		// Check custom methods
+		customMethods := s.Handler.GetCustomMethods()
+		if len(customMethods) > 0 {
+			if customHandler, ok := customMethods[context.Method]; ok {
+				validMethod = true
+				r, err = customHandler.Handle(context, context.Params)
+				validParams = true
+				return r, validMethod, validParams, err
+			}
+		}
 		return nil, false, false, nil
 	}
 

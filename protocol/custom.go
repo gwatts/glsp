@@ -6,12 +6,12 @@ import (
 	"github.com/tliron/glsp"
 )
 
-type CustomRequestHandler struct {
-	Func CustomRequestFunc
+type CustomMethodHandler struct {
+	Func CustomMethodFunc
 	// This field should be private however it is used in both versions of the protocol
-	Params json.RawMessage
+	params json.RawMessage
 }
 
-type CustomRequestHandlers map[string]CustomRequestHandler
+type CustomMethodHandlers map[string]CustomMethodHandler
 
-type CustomRequestFunc func(context *glsp.Context, params json.RawMessage) (any, error)
+type CustomMethodFunc func(context *glsp.Context, params json.RawMessage) (any, error)

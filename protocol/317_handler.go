@@ -84,7 +84,7 @@ type Handler_317 struct {
 	TextDocumentMoniker                 TextDocumentMonikerFunc
 
 	// Custom Request/Notification
-	CustomRequest map[string]CustomRequestHandler
+	CustomMethod map[string]CustomMethodHandler
 
 	initialized bool
 	lock        sync.Mutex
@@ -721,12 +721,12 @@ func (h *Handler_317) Handle(context *glsp.Context) (r any, validMethod bool, va
 		}
 
 	default:
-		if h.CustomRequest != nil {
-			if handler, ok := h.CustomRequest[context.Method]; ok && (handler.Func != nil) {
+		if h.CustomMethod != nil {
+			if handler, ok := h.CustomMethod[context.Method]; ok && (handler.Func != nil) {
 				validMethod = true
-				if err = json.Unmarshal(context.Params, &handler.Params); err == nil {
+				if err = json.Unmarshal(context.Params, &handler.params); err == nil {
 					validParams = true
-					r, err = handler.Func(context, handler.Params)
+					r, err = handler.Func(context, handler.params)
 				}
 			}
 		}
