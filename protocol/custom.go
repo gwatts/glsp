@@ -8,7 +8,6 @@ import (
 
 type CustomMethodHandler struct {
 	Func   CustomMethodFunc
-	params json.RawMessage
 }
 
 type CustomMethodHandlers map[string]CustomMethodHandler
