@@ -7,7 +7,6 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/sourcegraph/jsonrpc2"
 	wsjsonrpc2 "github.com/sourcegraph/jsonrpc2/websocket"
-	"github.com/tliron/commonlog"
 )
 
 func (s *Server) newStreamConnection(stream io.ReadWriteCloser) *jsonrpc2.Conn {
@@ -32,7 +31,7 @@ func (s *Server) newWebSocketConnection(socket *websocket.Conn) *jsonrpc2.Conn {
 
 func (s *Server) newConnectionOptions() []jsonrpc2.ConnOpt {
 	if s.Debug {
-		log := commonlog.NewScopeLogger(s.Log, "rpc")
+		log := s.Log.With("scope", "rpc")
 		return []jsonrpc2.ConnOpt{jsonrpc2.LogMessages(&JSONRPCLogger{log})}
 	} else {
 		return nil
