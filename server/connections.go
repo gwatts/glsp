@@ -1,7 +1,7 @@
 package server
 
 import (
-	contextpkg "context"
+	"context"
 	"io"
 
 	"github.com/gorilla/websocket"
@@ -14,7 +14,7 @@ func (s *Server) newStreamConnection(stream io.ReadWriteCloser) *jsonrpc2.Conn {
 	handler := s.newHandler()
 	connectionOptions := s.newConnectionOptions()
 
-	context, cancel := contextpkg.WithTimeout(contextpkg.Background(), s.StreamTimeout)
+	context, cancel := context.WithTimeout(context.Background(), s.StreamTimeout)
 	defer cancel()
 
 	return jsonrpc2.NewConn(context, jsonrpc2.NewBufferedStream(stream, jsonrpc2.VSCodeObjectCodec{}), handler, connectionOptions...)
@@ -24,7 +24,7 @@ func (s *Server) newWebSocketConnection(socket *websocket.Conn) *jsonrpc2.Conn {
 	handler := s.newHandler()
 	connectionOptions := s.newConnectionOptions()
 
-	context, cancel := contextpkg.WithTimeout(contextpkg.Background(), s.WebSocketTimeout)
+	context, cancel := context.WithTimeout(context.Background(), s.WebSocketTimeout)
 	defer cancel()
 
 	return jsonrpc2.NewConn(context, wsjsonrpc2.NewObjectStream(socket), handler, connectionOptions...)
