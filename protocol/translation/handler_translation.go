@@ -53,9 +53,9 @@ func NewTypedHandler[P, R any](fn func(*glsp.Context, *P) (R, error)) glsp.Handl
 }
 
 // Factory function for handlers with non-specific return types - converts to any
-func NewCustomHandler(fn func(ctx *glsp.Context, p json.RawMessage) (any, error)) glsp.HandlerInterface {
-	return TranslationFunc[json.RawMessage, any](func(ctx *glsp.Context, p *json.RawMessage) (any, error) {
-		result, err := fn(ctx, *p)
+func NewCustomHandler(fn func(ctx *glsp.Context, p any) (any, error)) glsp.HandlerInterface {
+	return TranslationFunc[any, any](func(ctx *glsp.Context, p *any) (any, error) {
+		result, err := fn(ctx, p)
 		if err != nil {
 			return nil, err
 		}

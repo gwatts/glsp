@@ -81,9 +81,6 @@ type Handler_316 struct {
 	TextDocumentLinkedEditingRange      TextDocumentLinkedEditingRangeFunc
 	TextDocumentMoniker                 TextDocumentMonikerFunc
 
-	// Custom Request/Notification
-	CustomMethod map[string]CustomMethodHandler
-
 	initialized bool
 	lock        sync.Mutex
 }
@@ -162,14 +159,6 @@ func (h *Handler_316) GetMethodMap() map[Method]glsp.HandlerInterface {
 		MethodTextDocumentLinkedEditingRange:      translation.NewTypedHandler(h.TextDocumentLinkedEditingRange),
 		MethodTextDocumentMoniker:                 translation.NewTypedHandler(h.TextDocumentMoniker),
 	}
-}
-
-func (h *Handler_316) GetCustomMethods() map[string]glsp.HandlerInterface {
-	var customMethods = make(map[string]glsp.HandlerInterface)
-	for method, handler := range h.CustomMethod {
-		customMethods[method] = translation.NewCustomHandler(handler.Func)
-	}
-	return customMethods
 }
 
 func (h *Handler_316) IsInitialized() bool {
