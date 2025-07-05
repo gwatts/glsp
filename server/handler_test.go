@@ -119,8 +119,20 @@ func TestServer_HandlerHandle_MethodNotFound(t *testing.T) {
 }
 
 func TestServer_HandlerHandle_CustomMethod(t *testing.T) {
+
+	type customParams struct {
+		This string `json:"this"`
+	}
 	mockHandlerIface := &mockHandlerInterface{
 		handleFunc: func(ctx *glsp.Context, params []byte) (any, error) {
+			unmarshaledParams := &customParams{}
+			if err := json.Unmarshal(params, unmarshaledParams); err != nil {
+				return nil, err
+			}
+			if unmarshaledParams.This != "that" {
+				t.Errorf("Expected 'this' to be 'that', got '%s'", unmarshaledParams.This)
+			}
+
 			return "custom response", nil
 		},
 	}
@@ -138,7 +150,7 @@ func TestServer_HandlerHandle_CustomMethod(t *testing.T) {
 
 	ctx := &glsp.Context{
 		Method: "custom/method",
-		Params: json.RawMessage(`{}`),
+		Params: json.RawMessage(`{"this": "that"}`),
 	}
 
 	result, validMethod, validParams, err := server.HandlerHandle(ctx)
