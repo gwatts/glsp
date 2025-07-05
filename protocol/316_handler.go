@@ -9,41 +9,41 @@ import (
 
 type Handler_316 struct {
 	// Base Protocol
-	CancelRequest NoticationFunc[CancelParams]
-	Progress      NoticationFunc[ProgressParams]
+	CancelRequest NotificationFunc[CancelParams]
+	Progress      NotificationFunc[ProgressParams]
 
 	// General Messages
 	Initialize  RequestFunc[InitializeParams_316, InitializeResult_316]
-	Initialized NoticationFunc[InitializedParams]
+	Initialized NotificationFunc[InitializedParams]
 	Shutdown    ContextOnlyFunc
 	Exit        ContextOnlyFunc
-	LogTrace    NoticationFunc[LogTraceParams]
-	SetTrace    NoticationFunc[SetTraceParams]
+	LogTrace    NotificationFunc[LogTraceParams]
+	SetTrace    NotificationFunc[SetTraceParams]
 
 	// Window
-	WindowWorkDoneProgressCancel NoticationFunc[WorkDoneProgressCancelParams]
+	WindowWorkDoneProgressCancel NotificationFunc[WorkDoneProgressCancelParams]
 
 	// Workspace
-	WorkspaceDidChangeWorkspaceFolders NoticationFunc[DidChangeWorkspaceFoldersParams]
-	WorkspaceDidChangeConfiguration    NoticationFunc[DidChangeConfigurationParams]
-	WorkspaceDidChangeWatchedFiles     NoticationFunc[DidChangeWatchedFilesParams]
+	WorkspaceDidChangeWorkspaceFolders NotificationFunc[DidChangeWorkspaceFoldersParams]
+	WorkspaceDidChangeConfiguration    NotificationFunc[DidChangeConfigurationParams]
+	WorkspaceDidChangeWatchedFiles     NotificationFunc[DidChangeWatchedFilesParams]
 	WorkspaceSymbol                    RequestFunc[WorkspaceSymbolParams, []SymbolInformation]
 	WorkspaceExecuteCommand            RequestFunc[ExecuteCommandParams, any]
 	WorkspaceWillCreateFiles           RequestFunc[CreateFilesParams, WorkspaceEdit]
-	WorkspaceDidCreateFiles            NoticationFunc[CreateFilesParams]
+	WorkspaceDidCreateFiles            NotificationFunc[CreateFilesParams]
 	WorkspaceWillRenameFiles           RequestFunc[RenameFilesParams, WorkspaceEdit]
-	WorkspaceDidRenameFiles            NoticationFunc[RenameFilesParams]
+	WorkspaceDidRenameFiles            NotificationFunc[RenameFilesParams]
 	WorkspaceWillDeleteFiles           RequestFunc[DeleteFilesParams, WorkspaceEdit]
-	WorkspaceDidDeleteFiles            NoticationFunc[DeleteFilesParams]
+	WorkspaceDidDeleteFiles            NotificationFunc[DeleteFilesParams]
 	WorkspaceSemanticTokensRefresh     ContextOnlyFunc
 
 	// Text Document Synchronization
-	TextDocumentDidOpen           NoticationFunc[DidOpenTextDocumentParams]
-	TextDocumentDidChange         NoticationFunc[DidChangeTextDocumentParams]
-	TextDocumentWillSave          NoticationFunc[WillSaveTextDocumentParams]
+	TextDocumentDidOpen           NotificationFunc[DidOpenTextDocumentParams]
+	TextDocumentDidChange         NotificationFunc[DidChangeTextDocumentParams]
+	TextDocumentWillSave          NotificationFunc[WillSaveTextDocumentParams]
 	TextDocumentWillSaveWaitUntil RequestFunc[WillSaveTextDocumentParams, []TextEdit]
-	TextDocumentDidSave           NoticationFunc[DidSaveTextDocumentParams]
-	TextDocumentDidClose          NoticationFunc[DidCloseTextDocumentParams]
+	TextDocumentDidSave           NotificationFunc[DidSaveTextDocumentParams]
+	TextDocumentDidClose          NotificationFunc[DidCloseTextDocumentParams]
 
 	// Language Features
 	TextDocumentCompletion              RequestFunc[CompletionParams, any]

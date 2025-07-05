@@ -20,6 +20,6 @@ func AddCustomRequest[P any, R any](method string, handler RequestFunc[P, R]) {
 	customMethods[method] = translation.NewTypedHandler(handler)
 }
 
-func AddCustomNotification[P any](method string, handler NoticationFunc[P]) {
+func AddCustomNotification[P any](method string, handler NotificationFunc[P]) {
 	customMethods[method] = translation.NewNotificationHandler(handler)
 }

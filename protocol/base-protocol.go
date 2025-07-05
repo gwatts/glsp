@@ -110,7 +110,7 @@ type CancelParams struct {
 const MethodProgress = Method("$/progress")
 
 type RequestFunc[P any, R any] func(context *glsp.Context, params *P) (R, error)
-type NoticationFunc[P any] func(context *glsp.Context, params *P) error
+type NotificationFunc[P any] func(context *glsp.Context, params *P) error
 type ContextOnlyFunc func(context *glsp.Context) error
 
 type ProgressParams struct {
