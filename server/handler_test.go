@@ -107,8 +107,8 @@ func TestServer_HandlerHandle_MethodNotFound(t *testing.T) {
 	}
 
 	_, validMethod, validParams, err := server.HandlerHandle(ctx)
-	if err != nil {
-		t.Errorf("Unexpected error: %v", err)
+	if err == nil {
+		t.Error("Expected error for nonexistent method, got nil")
 	}
 	if validMethod {
 		t.Error("Expected validMethod to be false for nonexistent method")

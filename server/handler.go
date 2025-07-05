@@ -95,7 +95,7 @@ func (s *Server) HandlerHandle(context *glsp.Context) (r any, validMethod bool, 
 				return r, validMethod, validParams, err
 			}
 		}
-		return nil, false, false, nil
+		return nil, false, false, fmt.Errorf("method not supported: %s", context.Method)
 	}
 
 	validMethod = true
