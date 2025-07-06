@@ -15,22 +15,15 @@ func (h *Handler_317) GetMethodMap() map[Method]glsp.HandlerInterface {
 
 	if h.handlerMap == nil {
 		h.handlerMap = map[Method]glsp.HandlerInterface{
-			// Base Protocol
 			MethodCancelRequest: translation.NewNotificationHandler(h.CancelRequest),
 			MethodProgress: translation.NewNotificationHandler(h.Progress),
-
-			// General Messages
 			MethodExit: translation.NewContextOnlyHandler(h.Exit),
 			MethodInitialize: translation.NewTypedHandler(h.Initialize),
 			MethodInitialized: translation.NewNotificationHandler(h.Initialized),
 			MethodLogTrace: translation.NewNotificationHandler(h.LogTrace),
 			MethodSetTrace: translation.NewNotificationHandler(h.SetTrace),
 			MethodShutdown: translation.NewContextOnlyHandler(h.Shutdown),
-
-			// Window
 			MethodWindowWorkDoneProgressCancel: translation.NewNotificationHandler(h.WindowWorkDoneProgressCancel),
-
-			// Workspace
 			MethodWorkspaceDidChangeConfiguration: translation.NewNotificationHandler(h.WorkspaceDidChangeConfiguration),
 			MethodWorkspaceDidChangeWatchedFiles: translation.NewNotificationHandler(h.WorkspaceDidChangeWatchedFiles),
 			MethodWorkspaceDidChangeWorkspaceFolders: translation.NewNotificationHandler(h.WorkspaceDidChangeWorkspaceFolders),
@@ -43,16 +36,12 @@ func (h *Handler_317) GetMethodMap() map[Method]glsp.HandlerInterface {
 			MethodWorkspaceWillCreateFiles: translation.NewTypedHandler(h.WorkspaceWillCreateFiles),
 			MethodWorkspaceWillDeleteFiles: translation.NewTypedHandler(h.WorkspaceWillDeleteFiles),
 			MethodWorkspaceWillRenameFiles: translation.NewTypedHandler(h.WorkspaceWillRenameFiles),
-
-			// Text Document Synchronization
 			MethodTextDocumentDidChange: translation.NewNotificationHandler(h.TextDocumentDidChange),
 			MethodTextDocumentDidClose: translation.NewNotificationHandler(h.TextDocumentDidClose),
 			MethodTextDocumentDidOpen: translation.NewNotificationHandler(h.TextDocumentDidOpen),
 			MethodTextDocumentDidSave: translation.NewNotificationHandler(h.TextDocumentDidSave),
 			MethodTextDocumentWillSave: translation.NewNotificationHandler(h.TextDocumentWillSave),
 			MethodTextDocumentWillSaveWaitUntil: translation.NewTypedHandler(h.TextDocumentWillSaveWaitUntil),
-
-			// Language Features
 			MethodCallHierarchyIncomingCalls: translation.NewTypedHandler(h.CallHierarchyIncomingCalls),
 			MethodCallHierarchyOutgoingCalls: translation.NewTypedHandler(h.CallHierarchyOutgoingCalls),
 			MethodCodeActionResolve: translation.NewTypedHandler(h.CodeActionResolve),
@@ -88,7 +77,6 @@ func (h *Handler_317) GetMethodMap() map[Method]glsp.HandlerInterface {
 			MethodTextDocumentSemanticTokensRange: translation.NewTypedHandler(h.TextDocumentSemanticTokensRange),
 			MethodTextDocumentSignatureHelp: translation.NewTypedHandler(h.TextDocumentSignatureHelp),
 			MethodTextDocumentTypeDefinition: translation.NewTypedHandler(h.TextDocumentTypeDefinition),
-
 		}
 	}
 	return h.handlerMap
