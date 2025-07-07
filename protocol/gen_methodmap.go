@@ -160,6 +160,39 @@ func generateGetMethodMap(handlerName string, fields []FieldInfo) {
 			jen.Return(jen.Id("h").Dot("handlerMap")),
 		)
 
+	// func (h *Handler_X) IsInitialized() bool
+	f.Func().
+		Params(jen.Id("h").Op("*").Id(handlerName)).
+		Id("IsInitialized").
+		Params().
+		Params(jen.Bool()).
+		Block(
+			jen.Id("h").Dot("lock").Dot("Lock").Call(),
+			jen.Defer().Id("h").Dot("lock").Dot("Unlock").Call(),
+			jen.Return(jen.Id("h").Dot("initialized")),
+		)
+
+	// func (h *Handler_X) SetInitialized(initialized bool)
+	f.Func().
+		Params(jen.Id("h").Op("*").Id(handlerName)).
+		Id("SetInitialized").
+		Params(jen.Id("initialized").Bool()).
+		Block(
+			jen.Id("h").Dot("lock").Dot("Lock").Call(),
+			jen.Defer().Id("h").Dot("lock").Dot("Unlock").Call(),
+			jen.Id("h").Dot("initialized").Op("=").Id("initialized"),
+		)
+
+	// func (h *Handler_X) GetVersion() glsp.LspProtocolVersion
+	f.Func().
+		Params(jen.Id("h").Op("*").Id(handlerName)).
+		Id("GetVersion").
+		Params().
+		Params(jen.Qual("github.com/tliron/glsp", "LspProtocolVersion")).
+		Block(
+			jen.Return(jen.Qual("github.com/tliron/glsp", "Protocol_"+base)),
+		)
+
 	if err := f.Save(outputFile); err != nil {
 		log.Fatalf("Failed to write output file: %v", err)
 	}

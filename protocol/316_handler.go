@@ -1,10 +1,6 @@
 //go:generate go run gen_methodmap.go 316_handler
 package protocol
 
-import (
-	"github.com/tliron/glsp"
-)
-
 type Handler_316 struct {
 	// Base Protocol
 	CancelRequest NotificationFunc[CancelParams]
@@ -80,18 +76,6 @@ type Handler_316 struct {
 	TextDocumentTypeDefinition          RequestFunc[TypeDefinitionParams, any]
 
 	common_handler
-}
-
-func (h *Handler_316) IsInitialized() bool {
-	h.lock.Lock()
-	defer h.lock.Unlock()
-	return h.initialized
-}
-
-func (h *Handler_316) SetInitialized(initialized bool) {
-	h.lock.Lock()
-	defer h.lock.Unlock()
-	h.initialized = initialized
 }
 
 func (h *Handler_316) CreateServerCapabilities() ServerCapabilities_316 {
@@ -329,8 +313,4 @@ func (h *Handler_316) CreateServerCapabilities() ServerCapabilities_316 {
 	}
 
 	return capabilities
-}
-
-func (h *Handler_316) GetVersion() glsp.LspProtocolVersion {
-	return glsp.Protocol_3_16
 }

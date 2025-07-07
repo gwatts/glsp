@@ -79,3 +79,16 @@ func (h *Handler_316) GetMethodMap() map[Method]glsp.HandlerInterface {
 	}
 	return h.handlerMap
 }
+func (h *Handler_316) IsInitialized() bool {
+	h.lock.Lock()
+	defer h.lock.Unlock()
+	return h.initialized
+}
+func (h *Handler_316) SetInitialized(initialized bool) {
+	h.lock.Lock()
+	defer h.lock.Unlock()
+	h.initialized = initialized
+}
+func (h *Handler_316) GetVersion() glsp.LspProtocolVersion {
+	return glsp.Protocol_316
+}

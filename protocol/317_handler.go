@@ -2,10 +2,6 @@
 
 package protocol
 
-import (
-	"github.com/tliron/glsp"
-)
-
 type Handler_317 struct {
 	// Base Protocol
 	CancelRequest NotificationFunc[CancelParams]
@@ -82,18 +78,6 @@ type Handler_317 struct {
 	TextDocumentTypeDefinition          RequestFunc[TypeDefinitionParams, any]
 
 	common_handler
-}
-
-func (h *Handler_317) IsInitialized() bool {
-	h.lock.Lock()
-	defer h.lock.Unlock()
-	return h.initialized
-}
-
-func (h *Handler_317) SetInitialized(initialized bool) {
-	h.lock.Lock()
-	defer h.lock.Unlock()
-	h.initialized = initialized
 }
 
 func (h *Handler_317) CreateServerCapabilities() ServerCapabilities_317 {
@@ -339,8 +323,4 @@ func (h *Handler_317) CreateServerCapabilities() ServerCapabilities_317 {
 	}
 
 	return capabilities
-}
-
-func (h *Handler_317) GetVersion() glsp.LspProtocolVersion {
-	return glsp.Protocol_3_17
 }
