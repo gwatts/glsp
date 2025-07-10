@@ -170,7 +170,7 @@ func main() {
 	fmt.Printf("TypeAliases: %d\n\n", len(model.TypeAliases))
 
 	// Generate method constants file
-	outPath := "../../protocol/methods_gen.go"
+	outPath := "methods_gen.go"
 	if err := generateMethodConsts(model.Requests, model.Notifications, outPath); err != nil {
 		log.Fatalf("failed to generate method constants: %v", err)
 	}

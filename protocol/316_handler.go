@@ -1,4 +1,5 @@
 //go:generate go run ../tools/genmethodmap/main.go 316_handler
+
 package protocol
 
 type Handler_316 struct {
