@@ -1,4 +1,3 @@
-//go:build ignore
 package main
 
 import (
@@ -25,44 +24,46 @@ type MetaModel struct {
 }
 
 type MetaRequest struct {
-	Method              string `json:"method"`
-	Result              any    `json:"result"`
+	Documentation       string `json:"documentation"`
 	MessageDirection    string `json:"messageDirection"`
+	Method              string `json:"method"`
 	Params              any    `json:"params"`
 	PartialResult       any    `json:"partialResult"`
 	RegistrationOptions any    `json:"registrationOptions"`
-	Documentation       string `json:"documentation"`
+	Result              any    `json:"result"`
+	Since               string `json:"since"`
 }
 
 type MetaNotification struct {
-	Method              string `json:"method"`
+	Documentation       string `json:"documentation"`
 	MessageDirection    string `json:"messageDirection"`
+	Method              string `json:"method"`
 	Params              any    `json:"params"`
 	RegistrationOptions any    `json:"registrationOptions"`
-	Documentation       string `json:"documentation"`
+	Since               string `json:"since"`
 }
 
 type MetaEnum struct {
-	Name                 string `json:"name"`
 	Type                 any    `json:"type"`
-	Values               []any  `json:"values"`
-	SupportsCustomValues bool   `json:"supportsCustomValues"`
 	Documentation        string `json:"documentation"`
+	Name                 string `json:"name"`
 	Since                string `json:"since"`
+	SupportsCustomValues bool   `json:"supportsCustomValues"`
+	Values               []any  `json:"values"`
 }
 
 type MetaStructure struct {
-	Name          string `json:"name"`
-	Properties    []any  `json:"properties"`
+	Documentation string `json:"documentation"`
 	Extends       []any  `json:"extends"`
 	Mixins        []any  `json:"mixins"`
-	Documentation string `json:"documentation"`
+	Name          string `json:"name"`
+	Properties    []any  `json:"properties"`
 }
 
 type MetaTypeAlias struct {
+	Documentation string `json:"documentation"`
 	Name          string `json:"name"`
 	Type          any    `json:"type"`
-	Documentation string `json:"documentation"`
 }
 
 func methodConstName(method, direction string) string {
@@ -99,11 +100,28 @@ func sanitizeDoc(doc string) string {
 	return re.ReplaceAllString(strings.TrimSpace(doc), " ")
 }
 
+func TrimVersion(s string) string {
+	// 1) ^(\d+\.\d+(?:\.\d+)?)   ⇒ capture "X.Y" or "X.Y.Z" at the very start
+	re := regexp.MustCompile(`^(\d+\.\d+(?:\.\d+)?)`)
+	match := re.FindStringSubmatch(s)
+	if match == nil {
+		return "" // no version found
+	}
+	v := match[1]
+	parts := strings.Split(v, ".")
+	if len(parts) == 2 {
+		// no patch component, add ".0"
+		v += ".0"
+	}
+	return v
+}
+
 func generateMethodConsts(requests []MetaRequest, notifications []MetaNotification, outPath string) error {
 	type methodInfo struct {
 		ConstName string
 		Method    string
 		Doc       string
+		Since     string
 	}
 	var methods []methodInfo
 	for _, req := range requests {
@@ -112,6 +130,7 @@ func generateMethodConsts(requests []MetaRequest, notifications []MetaNotificati
 			ConstName: constName,
 			Method:    req.Method,
 			Doc:       sanitizeDoc(req.Documentation),
+			Since:     TrimVersion(req.Since),
 		})
 	}
 	for _, notif := range notifications {
@@ -119,6 +138,7 @@ func generateMethodConsts(requests []MetaRequest, notifications []MetaNotificati
 			ConstName: methodConstName(notif.Method, notif.MessageDirection),
 			Method:    notif.Method,
 			Doc:       sanitizeDoc(notif.Documentation),
+			Since:     TrimVersion(notif.Since),
 		})
 	}
 	// Sort by constant name for stable output
@@ -133,9 +153,15 @@ func generateMethodConsts(requests []MetaRequest, notifications []MetaNotificati
 	f.Type().Id("Method").Op("=").String().Comment("LSP method names as Go constants.")
 	consts := make([]jen.Code, 0, len(methods))
 	for _, m := range methods {
-		if m.Doc != "" {
+		if m.Doc != "" && m.Doc != ("@since "+m.Since) {
 			consts = append(consts, jen.Comment(m.Doc))
 		}
+
+		if m.Since == "" {
+			m.Since = "<3.16.0"
+		}
+
+		consts = append(consts, jen.Comment("@since "+m.Since))
 		consts = append(consts, jen.Id(m.ConstName).Op("=").Qual("", "Method").Call(jen.Lit(m.Method)))
 		consts = append(consts, jen.Line())
 	}
