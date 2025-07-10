@@ -1,4 +1,4 @@
-//go:generate go run gen_methodmap.go 317_handler
+//go:generate go run ../tools/genmethodmap/main.go 317_handler
 
 package protocol
 
@@ -11,7 +11,6 @@ type Handler_317 struct {
 	Exit        ContextOnlyFunc
 	Initialize  RequestFunc[InitializeParams_316, InitializeResult_316]
 	Initialized NotificationFunc[InitializedParams]
-	LogTrace    NotificationFunc[LogTraceParams]
 	SetTrace    NotificationFunc[SetTraceParams]
 	Shutdown    ContextOnlyFunc
 
@@ -26,7 +25,6 @@ type Handler_317 struct {
 	WorkspaceDidDeleteFiles            NotificationFunc[DeleteFilesParams]
 	WorkspaceDidRenameFiles            NotificationFunc[RenameFilesParams]
 	WorkspaceExecuteCommand            RequestFunc[ExecuteCommandParams, any]
-	WorkspaceSemanticTokensRefresh     ContextOnlyFunc
 	WorkspaceSymbol                    RequestFunc[WorkspaceSymbolParams, []SymbolInformation]
 	WorkspaceWillCreateFiles           RequestFunc[CreateFilesParams, WorkspaceEdit]
 	WorkspaceWillDeleteFiles           RequestFunc[DeleteFilesParams, WorkspaceEdit]
@@ -49,7 +47,7 @@ type Handler_317 struct {
 	DocumentLinkResolve                 RequestFunc[DocumentLink, DocumentLink]
 	TextDocumentCodeAction              RequestFunc[CodeAction, any]
 	TextDocumentCodeLens                RequestFunc[CodeLensParams, []CodeLens]
-	TextDocumentColor                   RequestFunc[DocumentColorParams, []ColorInformation]
+	TextDocumentDocumentColor           RequestFunc[DocumentColorParams, []ColorInformation]
 	TextDocumentColorPresentation       RequestFunc[ColorPresentationParams, []ColorPresentation]
 	TextDocumentCompletion              RequestFunc[CompletionParams, any]
 	TextDocumentDeclaration             RequestFunc[DeclarationParams, any]
@@ -172,7 +170,7 @@ func (h *Handler_317) CreateServerCapabilities() ServerCapabilities_317 {
 		capabilities.DocumentLinkProvider = &DocumentLinkOptions{}
 	}
 
-	if h.TextDocumentColor != nil {
+	if h.TextDocumentDocumentColor != nil {
 		capabilities.ColorProvider = true
 	}
 
