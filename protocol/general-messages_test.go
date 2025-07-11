@@ -48,7 +48,7 @@ func TestInitializeParams_316(t *testing.T) {
 
 func TestInitializeResult_316(t *testing.T) {
 	result := InitializeResult_316{
-		Capabilities: ServerCapabilities_316{
+		Capabilities: ServerCapabilities{
 			TextDocumentSync: TextDocumentSyncKind(1),
 			HoverProvider:    true,
 		},

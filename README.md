@@ -69,7 +69,7 @@ func main() {
 }
 
 func initialize(context *glsp.Context, params *protocol.InitializeParams_316) (protocol.InitializeResult_316, error) {
-	capabilities := handler.CreateServerCapabilities()
+	capabilities := protocol.CreateServerCapabilities(&handler)
 
 	return protocol.InitializeResult_316{
 		Capabilities: capabilities,
