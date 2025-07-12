@@ -4,6 +4,102 @@ import (
 	"reflect"
 )
 
+// Handler names
+const (
+	HandlerTextDocumentDidOpen                 = "TextDocumentDidOpen"
+	HandlerTextDocumentDidClose                = "TextDocumentDidClose"
+	HandlerTextDocumentDidChange               = "TextDocumentDidChange"
+	HandlerTextDocumentWillSave                = "TextDocumentWillSave"
+	HandlerTextDocumentWillSaveWaitUntil       = "TextDocumentWillSaveWaitUntil"
+	HandlerTextDocumentDidSave                 = "TextDocumentDidSave"
+	HandlerTextDocumentCompletion              = "TextDocumentCompletion"
+	HandlerTextDocumentHover                   = "TextDocumentHover"
+	HandlerTextDocumentSignatureHelp           = "TextDocumentSignatureHelp"
+	HandlerTextDocumentDeclaration             = "TextDocumentDeclaration"
+	HandlerTextDocumentDefinition              = "TextDocumentDefinition"
+	HandlerTextDocumentTypeDefinition          = "TextDocumentTypeDefinition"
+	HandlerTextDocumentImplementation          = "TextDocumentImplementation"
+	HandlerTextDocumentReferences              = "TextDocumentReferences"
+	HandlerTextDocumentDocumentHighlight       = "TextDocumentDocumentHighlight"
+	HandlerTextDocumentDocumentSymbol          = "TextDocumentDocumentSymbol"
+	HandlerTextDocumentCodeAction              = "TextDocumentCodeAction"
+	HandlerTextDocumentCodeLens                = "TextDocumentCodeLens"
+	HandlerTextDocumentDocumentLink            = "TextDocumentDocumentLink"
+	HandlerTextDocumentDocumentColor           = "TextDocumentDocumentColor"
+	HandlerTextDocumentFormatting              = "TextDocumentFormatting"
+	HandlerTextDocumentRangeFormatting         = "TextDocumentRangeFormatting"
+	HandlerTextDocumentOnTypeFormatting        = "TextDocumentOnTypeFormatting"
+	HandlerTextDocumentRename                  = "TextDocumentRename"
+	HandlerTextDocumentFoldingRange            = "TextDocumentFoldingRange"
+	HandlerWorkspaceExecuteCommand             = "WorkspaceExecuteCommand"
+	HandlerTextDocumentSelectionRange          = "TextDocumentSelectionRange"
+	HandlerTextDocumentLinkedEditingRange      = "TextDocumentLinkedEditingRange"
+	HandlerTextDocumentPrepareCallHierarchy    = "TextDocumentPrepareCallHierarchy"
+	HandlerTextDocumentSemanticTokensFull      = "TextDocumentSemanticTokensFull"
+	HandlerTextDocumentSemanticTokensRange     = "TextDocumentSemanticTokensRange"
+	HandlerTextDocumentSemanticTokensFullDelta = "TextDocumentSemanticTokensFullDelta"
+	HandlerTextDocumentMoniker                 = "TextDocumentMoniker"
+	HandlerWorkspaceSymbol                     = "WorkspaceSymbol"
+	HandlerWorkspaceDidCreateFiles             = "WorkspaceDidCreateFiles"
+	HandlerWorkspaceWillCreateFiles            = "WorkspaceWillCreateFiles"
+	HandlerWorkspaceDidRenameFiles             = "WorkspaceDidRenameFiles"
+	HandlerWorkspaceWillRenameFiles            = "WorkspaceWillRenameFiles"
+	HandlerWorkspaceDidDeleteFiles             = "WorkspaceDidDeleteFiles"
+	HandlerWorkspaceWillDeleteFiles            = "WorkspaceWillDeleteFiles"
+	HandlerTextDocumentDiagnostic              = "TextDocumentDiagnostic"
+)
+
+// Capability field names
+const (
+	CapabilityOpenClose                        = "OpenClose"
+	CapabilityChange                           = "Change"
+	CapabilityWillSave                         = "WillSave"
+	CapabilityWillSaveWaitUntil                = "WillSaveWaitUntil"
+	CapabilitySave                             = "Save"
+	CapabilityCompletionProvider               = "CompletionProvider"
+	CapabilityHoverProvider                    = "HoverProvider"
+	CapabilitySignatureHelpProvider            = "SignatureHelpProvider"
+	CapabilityDeclarationProvider              = "DeclarationProvider"
+	CapabilityDefinitionProvider               = "DefinitionProvider"
+	CapabilityTypeDefinitionProvider           = "TypeDefinitionProvider"
+	CapabilityImplementationProvider           = "ImplementationProvider"
+	CapabilityReferencesProvider               = "ReferencesProvider"
+	CapabilityDocumentHighlightProvider        = "DocumentHighlightProvider"
+	CapabilityDocumentSymbolProvider           = "DocumentSymbolProvider"
+	CapabilityCodeActionProvider               = "CodeActionProvider"
+	CapabilityCodeLensProvider                 = "CodeLensProvider"
+	CapabilityDocumentLinkProvider             = "DocumentLinkProvider"
+	CapabilityColorProvider                    = "ColorProvider"
+	CapabilityDocumentFormattingProvider       = "DocumentFormattingProvider"
+	CapabilityDocumentRangeFormattingProvider  = "DocumentRangeFormattingProvider"
+	CapabilityDocumentOnTypeFormattingProvider = "DocumentOnTypeFormattingProvider"
+	CapabilityRenameProvider                   = "RenameProvider"
+	CapabilityFoldingRangeProvider             = "FoldingRangeProvider"
+	CapabilityExecuteCommandProvider           = "ExecuteCommandProvider"
+	CapabilitySelectionRangeProvider           = "SelectionRangeProvider"
+	CapabilityLinkedEditingRangeProvider       = "LinkedEditingRangeProvider"
+	CapabilityCallHierarchyProvider            = "CallHierarchyProvider"
+	CapabilitySemanticTokensProvider           = "SemanticTokensProvider"
+	CapabilityMonikerProvider                  = "MonikerProvider"
+	CapabilityWorkspaceSymbolProvider          = "WorkspaceSymbolProvider"
+	CapabilityDiagnosticProvider               = "DiagnosticProvider"
+	CapabilityTextDocumentSync                 = "TextDocumentSync"
+	CapabilityFull                             = "Full"
+	CapabilityRange                            = "Range"
+	CapabilityWorkspace                        = "Workspace"
+	CapabilityFileOperations                   = "FileOperations"
+)
+
+// File operation types
+const (
+	FileOpDidCreate  = "DidCreate"
+	FileOpWillCreate = "WillCreate"
+	FileOpDidRename  = "DidRename"
+	FileOpWillRename = "WillRename"
+	FileOpDidDelete  = "DidDelete"
+	FileOpWillDelete = "WillDelete"
+)
+
 type Handlers interface {
 	Handler_316 | Handler_317
 }
@@ -18,167 +114,167 @@ func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
 	}
 
 	// Text Document Sync handlers
-	if hasHandler(handlerValue, "TextDocumentDidOpen") || hasHandler(handlerValue, "TextDocumentDidClose") {
-		setTextDocumentSyncOption(capValue, "OpenClose", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDidOpen) || hasHandler(handlerValue, HandlerTextDocumentDidClose) {
+		setTextDocumentSyncOption(capValue, CapabilityOpenClose, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDidChange") {
+	if hasHandler(handlerValue, HandlerTextDocumentDidChange) {
 		value := TextDocumentSyncKindIncremental
-		setTextDocumentSyncOption(capValue, "Change", &value)
+		setTextDocumentSyncOption(capValue, CapabilityChange, &value)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentWillSave") {
-		setTextDocumentSyncOption(capValue, "WillSave", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentWillSave) {
+		setTextDocumentSyncOption(capValue, CapabilityWillSave, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentWillSaveWaitUntil") {
-		setTextDocumentSyncOption(capValue, "WillSaveWaitUntil", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentWillSaveWaitUntil) {
+		setTextDocumentSyncOption(capValue, CapabilityWillSaveWaitUntil, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDidSave") {
-		setTextDocumentSyncOption(capValue, "Save", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDidSave) {
+		setTextDocumentSyncOption(capValue, CapabilitySave, &True)
 	}
 
 	// Other capabilities
-	if hasHandler(handlerValue, "TextDocumentCompletion") {
-		setCapabilityField(capValue, "CompletionProvider", &CompletionOptions{})
+	if hasHandler(handlerValue, HandlerTextDocumentCompletion) {
+		setCapabilityField(capValue, CapabilityCompletionProvider, &CompletionOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentHover") {
-		setCapabilityField(capValue, "HoverProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentHover) {
+		setCapabilityField(capValue, CapabilityHoverProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentSignatureHelp") {
-		setCapabilityField(capValue, "SignatureHelpProvider", &SignatureHelpOptions{})
+	if hasHandler(handlerValue, HandlerTextDocumentSignatureHelp) {
+		setCapabilityField(capValue, CapabilitySignatureHelpProvider, &SignatureHelpOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDeclaration") {
-		setCapabilityField(capValue, "DeclarationProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDeclaration) {
+		setCapabilityField(capValue, CapabilityDeclarationProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDefinition") {
-		setCapabilityField(capValue, "DefinitionProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDefinition) {
+		setCapabilityField(capValue, CapabilityDefinitionProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentTypeDefinition") {
-		setCapabilityField(capValue, "TypeDefinitionProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentTypeDefinition) {
+		setCapabilityField(capValue, CapabilityTypeDefinitionProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentImplementation") {
-		setCapabilityField(capValue, "ImplementationProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentImplementation) {
+		setCapabilityField(capValue, CapabilityImplementationProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentReferences") {
-		setCapabilityField(capValue, "ReferencesProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentReferences) {
+		setCapabilityField(capValue, CapabilityReferencesProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDocumentHighlight") {
-		setCapabilityField(capValue, "DocumentHighlightProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDocumentHighlight) {
+		setCapabilityField(capValue, CapabilityDocumentHighlightProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDocumentSymbol") {
-		setCapabilityField(capValue, "DocumentSymbolProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDocumentSymbol) {
+		setCapabilityField(capValue, CapabilityDocumentSymbolProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentCodeAction") {
-		setCapabilityField(capValue, "CodeActionProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentCodeAction) {
+		setCapabilityField(capValue, CapabilityCodeActionProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentCodeLens") {
-		setCapabilityField(capValue, "CodeLensProvider", &CodeLensOptions{})
+	if hasHandler(handlerValue, HandlerTextDocumentCodeLens) {
+		setCapabilityField(capValue, CapabilityCodeLensProvider, &CodeLensOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDocumentLink") {
-		setCapabilityField(capValue, "DocumentLinkProvider", &DocumentLinkOptions{})
+	if hasHandler(handlerValue, HandlerTextDocumentDocumentLink) {
+		setCapabilityField(capValue, CapabilityDocumentLinkProvider, &DocumentLinkOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentDocumentColor") {
-		setCapabilityField(capValue, "ColorProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentDocumentColor) {
+		setCapabilityField(capValue, CapabilityColorProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentFormatting") {
-		setCapabilityField(capValue, "DocumentFormattingProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentFormatting) {
+		setCapabilityField(capValue, CapabilityDocumentFormattingProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentRangeFormatting") {
-		setCapabilityField(capValue, "DocumentRangeFormattingProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentRangeFormatting) {
+		setCapabilityField(capValue, CapabilityDocumentRangeFormattingProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentOnTypeFormatting") {
-		setCapabilityField(capValue, "DocumentOnTypeFormattingProvider", &DocumentOnTypeFormattingOptions{})
+	if hasHandler(handlerValue, HandlerTextDocumentOnTypeFormatting) {
+		setCapabilityField(capValue, CapabilityDocumentOnTypeFormattingProvider, &DocumentOnTypeFormattingOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentRename") {
-		setCapabilityField(capValue, "RenameProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentRename) {
+		setCapabilityField(capValue, CapabilityRenameProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentFoldingRange") {
-		setCapabilityField(capValue, "FoldingRangeProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentFoldingRange) {
+		setCapabilityField(capValue, CapabilityFoldingRangeProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceExecuteCommand") {
-		setCapabilityField(capValue, "ExecuteCommandProvider", &ExecuteCommandOptions{})
+	if hasHandler(handlerValue, HandlerWorkspaceExecuteCommand) {
+		setCapabilityField(capValue, CapabilityExecuteCommandProvider, &ExecuteCommandOptions{})
 	}
 
-	if hasHandler(handlerValue, "TextDocumentSelectionRange") {
-		setCapabilityField(capValue, "SelectionRangeProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentSelectionRange) {
+		setCapabilityField(capValue, CapabilitySelectionRangeProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentLinkedEditingRange") {
-		setCapabilityField(capValue, "LinkedEditingRangeProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentLinkedEditingRange) {
+		setCapabilityField(capValue, CapabilityLinkedEditingRangeProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentPrepareCallHierarchy") {
-		setCapabilityField(capValue, "CallHierarchyProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentPrepareCallHierarchy) {
+		setCapabilityField(capValue, CapabilityCallHierarchyProvider, &True)
 	}
 
 	// Semantic Tokens
-	if hasHandler(handlerValue, "TextDocumentSemanticTokensFull") {
+	if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensFull) {
 		setSemanticTokensOption(capValue, handlerValue)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentSemanticTokensRange") {
+	if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensRange) {
 		setSemanticTokensRangeOption(capValue)
 	}
 
-	if hasHandler(handlerValue, "TextDocumentMoniker") {
-		setCapabilityField(capValue, "MonikerProvider", &True)
+	if hasHandler(handlerValue, HandlerTextDocumentMoniker) {
+		setCapabilityField(capValue, CapabilityMonikerProvider, &True)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceSymbol") {
-		setCapabilityField(capValue, "WorkspaceSymbolProvider", &True)
+	if hasHandler(handlerValue, HandlerWorkspaceSymbol) {
+		setCapabilityField(capValue, CapabilityWorkspaceSymbolProvider, &True)
 	}
 
 	// File Operations
-	if hasHandler(handlerValue, "WorkspaceDidCreateFiles") {
-		setFileOperationCapability(capValue, "DidCreate")
+	if hasHandler(handlerValue, HandlerWorkspaceDidCreateFiles) {
+		setFileOperationCapability(capValue, FileOpDidCreate)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceWillCreateFiles") {
-		setFileOperationCapability(capValue, "WillCreate")
+	if hasHandler(handlerValue, HandlerWorkspaceWillCreateFiles) {
+		setFileOperationCapability(capValue, FileOpWillCreate)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceDidRenameFiles") {
-		setCapabilityField(capValue, "RenameProvider", &True)
-		setFileOperationCapability(capValue, "DidRename")
+	if hasHandler(handlerValue, HandlerWorkspaceDidRenameFiles) {
+		setCapabilityField(capValue, CapabilityRenameProvider, &True)
+		setFileOperationCapability(capValue, FileOpDidRename)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceWillRenameFiles") {
-		setCapabilityField(capValue, "RenameProvider", &True)
-		setFileOperationCapability(capValue, "WillRename")
+	if hasHandler(handlerValue, HandlerWorkspaceWillRenameFiles) {
+		setCapabilityField(capValue, CapabilityRenameProvider, &True)
+		setFileOperationCapability(capValue, FileOpWillRename)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceDidDeleteFiles") {
-		setFileOperationCapability(capValue, "DidDelete")
+	if hasHandler(handlerValue, HandlerWorkspaceDidDeleteFiles) {
+		setFileOperationCapability(capValue, FileOpDidDelete)
 	}
 
-	if hasHandler(handlerValue, "WorkspaceWillDeleteFiles") {
-		setFileOperationCapability(capValue, "WillDelete")
+	if hasHandler(handlerValue, HandlerWorkspaceWillDeleteFiles) {
+		setFileOperationCapability(capValue, FileOpWillDelete)
 	}
 
 	// LSP 3.17 specific
-	if hasHandler(handlerValue, "TextDocumentDiagnostic") {
-		if field := capValue.FieldByName("DiagnosticProvider"); field.IsValid() && field.CanSet() {
+	if hasHandler(handlerValue, HandlerTextDocumentDiagnostic) {
+		if field := capValue.FieldByName(CapabilityDiagnosticProvider); field.IsValid() && field.CanSet() {
 			diagnosticOptions := DiagnosticOptions{
 				InterFileDependencies: true,
 				WorkspaceDiagnostics:  false,
@@ -190,20 +286,20 @@ func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
 	return capabilities
 }
 
-func hasHandler(handlerValue reflect.Value, fieldName string) bool {
+func hasHandler(handlerValue reflect.Value, fieldName string) bool { // fieldName should be a Handler* const
 	field := handlerValue.FieldByName(fieldName)
 	return field.IsValid() && !field.IsNil()
 }
 
-func setCapabilityField(capValue reflect.Value, fieldName string, value any) {
+func setCapabilityField(capValue reflect.Value, fieldName string, value any) { // fieldName should be a Capability* const
 	field := capValue.FieldByName(fieldName)
 	if field.IsValid() && field.CanSet() {
 		field.Set(reflect.ValueOf(value))
 	}
 }
 
-func setTextDocumentSyncOption(capValue reflect.Value, optionName string, value any) {
-	syncField := capValue.FieldByName("TextDocumentSync")
+func setTextDocumentSyncOption(capValue reflect.Value, optionName string, value any) { // optionName should be a Capability* const
+	syncField := capValue.FieldByName(CapabilityTextDocumentSync)
 	if !syncField.IsValid() || !syncField.CanSet() {
 		return
 	}
@@ -225,7 +321,7 @@ func setTextDocumentSyncOption(capValue reflect.Value, optionName string, value 
 }
 
 func setSemanticTokensOption(capValue reflect.Value, handlerValue reflect.Value) {
-	providerField := capValue.FieldByName("SemanticTokensProvider")
+	providerField := capValue.FieldByName(CapabilitySemanticTokensProvider)
 	if !providerField.IsValid() || !providerField.CanSet() {
 		return
 	}
@@ -237,9 +333,9 @@ func setSemanticTokensOption(capValue reflect.Value, handlerValue reflect.Value)
 		}
 
 		semanticStruct := providerField.Elem().Elem()
-		fullField := semanticStruct.FieldByName("Full")
+		fullField := semanticStruct.FieldByName(CapabilityFull)
 
-		if hasHandler(handlerValue, "TextDocumentSemanticTokensFullDelta") {
+		if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensFullDelta) {
 			delta := &SemanticDelta{Delta: &True}
 			fullField.Set(reflect.ValueOf(delta))
 		} else {
@@ -249,7 +345,7 @@ func setSemanticTokensOption(capValue reflect.Value, handlerValue reflect.Value)
 }
 
 func setSemanticTokensRangeOption(capValue reflect.Value) {
-	providerField := capValue.FieldByName("SemanticTokensProvider")
+	providerField := capValue.FieldByName(CapabilitySemanticTokensProvider)
 	if !providerField.IsValid() || !providerField.CanSet() {
 		return
 	}
@@ -261,15 +357,15 @@ func setSemanticTokensRangeOption(capValue reflect.Value) {
 		}
 
 		semanticStruct := providerField.Elem().Elem()
-		rangeField := semanticStruct.FieldByName("Range")
+		rangeField := semanticStruct.FieldByName(CapabilityRange)
 		if rangeField.IsValid() && rangeField.CanSet() {
 			rangeField.Set(reflect.ValueOf(&True))
 		}
 	}
 }
 
-func setFileOperationCapability(capValue reflect.Value, operationType string) {
-	workspaceField := capValue.FieldByName("Workspace")
+func setFileOperationCapability(capValue reflect.Value, operationType string) { // operationType should be a FileOp* const
+	workspaceField := capValue.FieldByName(CapabilityWorkspace)
 	if !workspaceField.IsValid() || !workspaceField.CanSet() {
 		return
 	}
@@ -279,7 +375,7 @@ func setFileOperationCapability(capValue reflect.Value, operationType string) {
 		workspaceField.Set(reflect.ValueOf(workspace))
 	}
 
-	fileOpsField := workspaceField.Elem().FieldByName("FileOperations")
+	fileOpsField := workspaceField.Elem().FieldByName(CapabilityFileOperations)
 	if fileOpsField.IsNil() {
 		fileOps := &ServerCapabilitiesWorkspaceFileOperations{}
 		fileOpsField.Set(reflect.ValueOf(fileOps))
