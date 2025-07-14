@@ -1,6 +1,6 @@
 module github.com/tliron/glsp
 
-go 1.22
+go 1.23
 
 require (
 	github.com/dave/jennifer v1.7.1

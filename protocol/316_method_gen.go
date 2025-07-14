@@ -9,11 +9,11 @@ import (
 	translation "github.com/tliron/glsp/protocol/translation"
 )
 
-func (h *Handler_316) GetMethodMap() map[Method]glsp.HandlerInterface {
+func (h *Handler_316) GetMethodMap() map[LSPMethod]glsp.HandlerInterface {
 	h.lock.Lock()
 	defer h.lock.Unlock()
 	if h.handlerMap == nil {
-		h.handlerMap = map[Method]glsp.HandlerInterface{
+		h.handlerMap = map[LSPMethod]glsp.HandlerInterface{
 			MethodCallHierarchyIncomingCalls:          translation.NewTypedHandler(h.CallHierarchyIncomingCalls),
 			MethodCallHierarchyOutgoingCalls:          translation.NewTypedHandler(h.CallHierarchyOutgoingCalls),
 			MethodCancelRequest:                       translation.NewNotificationHandler(h.CancelRequest),

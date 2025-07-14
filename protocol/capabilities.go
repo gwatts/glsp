@@ -1,391 +1,478 @@
 package protocol
 
-import (
-	"reflect"
-)
-
-// Handler names
-const (
-	HandlerTextDocumentDidOpen                 = "TextDocumentDidOpen"
-	HandlerTextDocumentDidClose                = "TextDocumentDidClose"
-	HandlerTextDocumentDidChange               = "TextDocumentDidChange"
-	HandlerTextDocumentWillSave                = "TextDocumentWillSave"
-	HandlerTextDocumentWillSaveWaitUntil       = "TextDocumentWillSaveWaitUntil"
-	HandlerTextDocumentDidSave                 = "TextDocumentDidSave"
-	HandlerTextDocumentCompletion              = "TextDocumentCompletion"
-	HandlerTextDocumentHover                   = "TextDocumentHover"
-	HandlerTextDocumentSignatureHelp           = "TextDocumentSignatureHelp"
-	HandlerTextDocumentDeclaration             = "TextDocumentDeclaration"
-	HandlerTextDocumentDefinition              = "TextDocumentDefinition"
-	HandlerTextDocumentTypeDefinition          = "TextDocumentTypeDefinition"
-	HandlerTextDocumentImplementation          = "TextDocumentImplementation"
-	HandlerTextDocumentReferences              = "TextDocumentReferences"
-	HandlerTextDocumentDocumentHighlight       = "TextDocumentDocumentHighlight"
-	HandlerTextDocumentDocumentSymbol          = "TextDocumentDocumentSymbol"
-	HandlerTextDocumentCodeAction              = "TextDocumentCodeAction"
-	HandlerTextDocumentCodeLens                = "TextDocumentCodeLens"
-	HandlerTextDocumentDocumentLink            = "TextDocumentDocumentLink"
-	HandlerTextDocumentDocumentColor           = "TextDocumentDocumentColor"
-	HandlerTextDocumentFormatting              = "TextDocumentFormatting"
-	HandlerTextDocumentRangeFormatting         = "TextDocumentRangeFormatting"
-	HandlerTextDocumentOnTypeFormatting        = "TextDocumentOnTypeFormatting"
-	HandlerTextDocumentRename                  = "TextDocumentRename"
-	HandlerTextDocumentFoldingRange            = "TextDocumentFoldingRange"
-	HandlerWorkspaceExecuteCommand             = "WorkspaceExecuteCommand"
-	HandlerTextDocumentSelectionRange          = "TextDocumentSelectionRange"
-	HandlerTextDocumentLinkedEditingRange      = "TextDocumentLinkedEditingRange"
-	HandlerTextDocumentPrepareCallHierarchy    = "TextDocumentPrepareCallHierarchy"
-	HandlerTextDocumentSemanticTokensFull      = "TextDocumentSemanticTokensFull"
-	HandlerTextDocumentSemanticTokensRange     = "TextDocumentSemanticTokensRange"
-	HandlerTextDocumentSemanticTokensFullDelta = "TextDocumentSemanticTokensFullDelta"
-	HandlerTextDocumentMoniker                 = "TextDocumentMoniker"
-	HandlerWorkspaceSymbol                     = "WorkspaceSymbol"
-	HandlerWorkspaceDidCreateFiles             = "WorkspaceDidCreateFiles"
-	HandlerWorkspaceWillCreateFiles            = "WorkspaceWillCreateFiles"
-	HandlerWorkspaceDidRenameFiles             = "WorkspaceDidRenameFiles"
-	HandlerWorkspaceWillRenameFiles            = "WorkspaceWillRenameFiles"
-	HandlerWorkspaceDidDeleteFiles             = "WorkspaceDidDeleteFiles"
-	HandlerWorkspaceWillDeleteFiles            = "WorkspaceWillDeleteFiles"
-	HandlerTextDocumentDiagnostic              = "TextDocumentDiagnostic"
-)
-
-// Capability field names
-const (
-	CapabilityOpenClose                        = "OpenClose"
-	CapabilityChange                           = "Change"
-	CapabilityWillSave                         = "WillSave"
-	CapabilityWillSaveWaitUntil                = "WillSaveWaitUntil"
-	CapabilitySave                             = "Save"
-	CapabilityCompletionProvider               = "CompletionProvider"
-	CapabilityHoverProvider                    = "HoverProvider"
-	CapabilitySignatureHelpProvider            = "SignatureHelpProvider"
-	CapabilityDeclarationProvider              = "DeclarationProvider"
-	CapabilityDefinitionProvider               = "DefinitionProvider"
-	CapabilityTypeDefinitionProvider           = "TypeDefinitionProvider"
-	CapabilityImplementationProvider           = "ImplementationProvider"
-	CapabilityReferencesProvider               = "ReferencesProvider"
-	CapabilityDocumentHighlightProvider        = "DocumentHighlightProvider"
-	CapabilityDocumentSymbolProvider           = "DocumentSymbolProvider"
-	CapabilityCodeActionProvider               = "CodeActionProvider"
-	CapabilityCodeLensProvider                 = "CodeLensProvider"
-	CapabilityDocumentLinkProvider             = "DocumentLinkProvider"
-	CapabilityColorProvider                    = "ColorProvider"
-	CapabilityDocumentFormattingProvider       = "DocumentFormattingProvider"
-	CapabilityDocumentRangeFormattingProvider  = "DocumentRangeFormattingProvider"
-	CapabilityDocumentOnTypeFormattingProvider = "DocumentOnTypeFormattingProvider"
-	CapabilityRenameProvider                   = "RenameProvider"
-	CapabilityFoldingRangeProvider             = "FoldingRangeProvider"
-	CapabilityExecuteCommandProvider           = "ExecuteCommandProvider"
-	CapabilitySelectionRangeProvider           = "SelectionRangeProvider"
-	CapabilityLinkedEditingRangeProvider       = "LinkedEditingRangeProvider"
-	CapabilityCallHierarchyProvider            = "CallHierarchyProvider"
-	CapabilitySemanticTokensProvider           = "SemanticTokensProvider"
-	CapabilityMonikerProvider                  = "MonikerProvider"
-	CapabilityWorkspaceSymbolProvider          = "WorkspaceSymbolProvider"
-	CapabilityDiagnosticProvider               = "DiagnosticProvider"
-	CapabilityTextDocumentSync                 = "TextDocumentSync"
-	CapabilityFull                             = "Full"
-	CapabilityRange                            = "Range"
-	CapabilityWorkspace                        = "Workspace"
-	CapabilityFileOperations                   = "FileOperations"
-)
-
-// File operation types
-const (
-	FileOpDidCreate  = "DidCreate"
-	FileOpWillCreate = "WillCreate"
-	FileOpDidRename  = "DidRename"
-	FileOpWillRename = "WillRename"
-	FileOpDidDelete  = "DidDelete"
-	FileOpWillDelete = "WillDelete"
-)
-
-type Handlers interface {
-	Handler_316 | Handler_317
-}
-
-func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
+func (h *Handler_316) CreateServerCapabilities() ServerCapabilities {
 	var capabilities ServerCapabilities
-	capValue := reflect.ValueOf(&capabilities).Elem()
-	handlerValue := reflect.ValueOf(handler)
-	// If someone accidentally passes a pointer, unwrap it.
-	if handlerValue.Kind() == reflect.Ptr {
-		handlerValue = handlerValue.Elem()
-	}
 
-	// Text Document Sync handlers
-	if hasHandler(handlerValue, HandlerTextDocumentDidOpen) || hasHandler(handlerValue, HandlerTextDocumentDidClose) {
-		setTextDocumentSyncOption(capValue, CapabilityOpenClose, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDidChange) {
-		value := TextDocumentSyncKindIncremental
-		setTextDocumentSyncOption(capValue, CapabilityChange, &value)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentWillSave) {
-		setTextDocumentSyncOption(capValue, CapabilityWillSave, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentWillSaveWaitUntil) {
-		setTextDocumentSyncOption(capValue, CapabilityWillSaveWaitUntil, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDidSave) {
-		setTextDocumentSyncOption(capValue, CapabilitySave, &True)
-	}
-
-	// Other capabilities
-	if hasHandler(handlerValue, HandlerTextDocumentCompletion) {
-		setCapabilityField(capValue, CapabilityCompletionProvider, &CompletionOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentHover) {
-		setCapabilityField(capValue, CapabilityHoverProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentSignatureHelp) {
-		setCapabilityField(capValue, CapabilitySignatureHelpProvider, &SignatureHelpOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDeclaration) {
-		setCapabilityField(capValue, CapabilityDeclarationProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDefinition) {
-		setCapabilityField(capValue, CapabilityDefinitionProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentTypeDefinition) {
-		setCapabilityField(capValue, CapabilityTypeDefinitionProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentImplementation) {
-		setCapabilityField(capValue, CapabilityImplementationProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentReferences) {
-		setCapabilityField(capValue, CapabilityReferencesProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDocumentHighlight) {
-		setCapabilityField(capValue, CapabilityDocumentHighlightProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDocumentSymbol) {
-		setCapabilityField(capValue, CapabilityDocumentSymbolProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentCodeAction) {
-		setCapabilityField(capValue, CapabilityCodeActionProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentCodeLens) {
-		setCapabilityField(capValue, CapabilityCodeLensProvider, &CodeLensOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDocumentLink) {
-		setCapabilityField(capValue, CapabilityDocumentLinkProvider, &DocumentLinkOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentDocumentColor) {
-		setCapabilityField(capValue, CapabilityColorProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentFormatting) {
-		setCapabilityField(capValue, CapabilityDocumentFormattingProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentRangeFormatting) {
-		setCapabilityField(capValue, CapabilityDocumentRangeFormattingProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentOnTypeFormatting) {
-		setCapabilityField(capValue, CapabilityDocumentOnTypeFormattingProvider, &DocumentOnTypeFormattingOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentRename) {
-		setCapabilityField(capValue, CapabilityRenameProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentFoldingRange) {
-		setCapabilityField(capValue, CapabilityFoldingRangeProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceExecuteCommand) {
-		setCapabilityField(capValue, CapabilityExecuteCommandProvider, &ExecuteCommandOptions{})
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentSelectionRange) {
-		setCapabilityField(capValue, CapabilitySelectionRangeProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentLinkedEditingRange) {
-		setCapabilityField(capValue, CapabilityLinkedEditingRangeProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentPrepareCallHierarchy) {
-		setCapabilityField(capValue, CapabilityCallHierarchyProvider, &True)
-	}
-
-	// Semantic Tokens
-	if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensFull) {
-		setSemanticTokensOption(capValue, handlerValue)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensRange) {
-		setSemanticTokensRangeOption(capValue)
-	}
-
-	if hasHandler(handlerValue, HandlerTextDocumentMoniker) {
-		setCapabilityField(capValue, CapabilityMonikerProvider, &True)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceSymbol) {
-		setCapabilityField(capValue, CapabilityWorkspaceSymbolProvider, &True)
-	}
-
-	// File Operations
-	if hasHandler(handlerValue, HandlerWorkspaceDidCreateFiles) {
-		setFileOperationCapability(capValue, FileOpDidCreate)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceWillCreateFiles) {
-		setFileOperationCapability(capValue, FileOpWillCreate)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceDidRenameFiles) {
-		setCapabilityField(capValue, CapabilityRenameProvider, &True)
-		setFileOperationCapability(capValue, FileOpDidRename)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceWillRenameFiles) {
-		setCapabilityField(capValue, CapabilityRenameProvider, &True)
-		setFileOperationCapability(capValue, FileOpWillRename)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceDidDeleteFiles) {
-		setFileOperationCapability(capValue, FileOpDidDelete)
-	}
-
-	if hasHandler(handlerValue, HandlerWorkspaceWillDeleteFiles) {
-		setFileOperationCapability(capValue, FileOpWillDelete)
-	}
-
-	// LSP 3.17 specific
-	if hasHandler(handlerValue, HandlerTextDocumentDiagnostic) {
-		if field := capValue.FieldByName(CapabilityDiagnosticProvider); field.IsValid() && field.CanSet() {
-			diagnosticOptions := DiagnosticOptions{
-				InterFileDependencies: true,
-				WorkspaceDiagnostics:  false,
-			}
-			field.Set(reflect.ValueOf(diagnosticOptions))
+	if (h.TextDocumentDidOpen != nil) || (h.TextDocumentDidClose != nil) {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).OpenClose = true
 	}
+
+	if h.TextDocumentDidChange != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
+		}
+		// This can be overriden to TextDocumentSyncKindFull
+		value := Incremental
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).Change = value
+	}
+
+	if h.TextDocumentWillSave != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
+		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).WillSave = true
+	}
+
+	if h.TextDocumentWillSaveWaitUntil != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
+		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).WillSaveWaitUntil = true
+	}
+
+	if h.TextDocumentDidSave != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
+		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).Save = &SaveOptions{IncludeText: true}
+	}
+
+	if h.TextDocumentCompletion != nil {
+		capabilities.CompletionProvider = &CompletionOptions{}
+	}
+
+	if h.TextDocumentHover != nil {
+		capabilities.HoverProvider = &Or_ServerCapabilities_hoverProvider{Value: true}
+	}
+
+	if h.TextDocumentSignatureHelp != nil {
+		capabilities.SignatureHelpProvider = &SignatureHelpOptions{}
+	}
+
+	if h.TextDocumentDeclaration != nil {
+		capabilities.DeclarationProvider = &Or_ServerCapabilities_declarationProvider{Value: true}
+	}
+
+	if h.TextDocumentDefinition != nil {
+		capabilities.DefinitionProvider = &Or_ServerCapabilities_definitionProvider{Value: true}
+	}
+
+	if h.TextDocumentTypeDefinition != nil {
+		capabilities.TypeDefinitionProvider = &Or_ServerCapabilities_typeDefinitionProvider{Value: true}
+	}
+
+	if h.TextDocumentImplementation != nil {
+		capabilities.ImplementationProvider = &Or_ServerCapabilities_implementationProvider{Value: true}
+	}
+
+	if h.TextDocumentReferences != nil {
+		capabilities.ReferencesProvider = &Or_ServerCapabilities_referencesProvider{Value: true}
+	}
+
+	if h.TextDocumentDocumentHighlight != nil {
+		capabilities.DocumentHighlightProvider = &Or_ServerCapabilities_documentHighlightProvider{Value: true}
+	}
+
+	if h.TextDocumentDocumentSymbol != nil {
+		capabilities.DocumentSymbolProvider = &Or_ServerCapabilities_documentSymbolProvider{Value: true}
+	}
+
+	if h.TextDocumentCodeAction != nil {
+		capabilities.CodeActionProvider = true
+	}
+
+	if h.TextDocumentCodeLens != nil {
+		capabilities.CodeLensProvider = &CodeLensOptions{}
+	}
+
+	if h.TextDocumentDocumentLink != nil {
+		capabilities.DocumentLinkProvider = &DocumentLinkOptions{}
+	}
+
+	if h.TextDocumentDocumentColor != nil {
+		capabilities.ColorProvider = &Or_ServerCapabilities_colorProvider{Value: true}
+	}
+
+	if h.TextDocumentFormatting != nil {
+		capabilities.DocumentFormattingProvider = &Or_ServerCapabilities_documentFormattingProvider{Value: true}
+	}
+
+	if h.TextDocumentRangeFormatting != nil {
+		capabilities.DocumentRangeFormattingProvider = &Or_ServerCapabilities_documentRangeFormattingProvider{Value: true}
+	}
+
+	if h.TextDocumentOnTypeFormatting != nil {
+		capabilities.DocumentOnTypeFormattingProvider = &DocumentOnTypeFormattingOptions{}
+	}
+
+	if h.TextDocumentRename != nil {
+		capabilities.RenameProvider = true
+	}
+
+	if h.TextDocumentFoldingRange != nil {
+		capabilities.FoldingRangeProvider = &Or_ServerCapabilities_foldingRangeProvider{Value: true}
+	}
+
+	if h.WorkspaceExecuteCommand != nil {
+		capabilities.ExecuteCommandProvider = &ExecuteCommandOptions{}
+	}
+
+	if h.TextDocumentSelectionRange != nil {
+		capabilities.SelectionRangeProvider = &Or_ServerCapabilities_selectionRangeProvider{Value: true}
+	}
+
+	if h.TextDocumentLinkedEditingRange != nil {
+		capabilities.LinkedEditingRangeProvider = &Or_ServerCapabilities_linkedEditingRangeProvider{Value: true}
+	}
+
+	if h.TextDocumentPrepareCallHierarchy != nil {
+		capabilities.CallHierarchyProvider = &Or_ServerCapabilities_callHierarchyProvider{Value: true}
+	}
+
+	if h.TextDocumentSemanticTokensFull != nil {
+		if _, ok := capabilities.SemanticTokensProvider.(*SemanticTokensOptions); !ok {
+			capabilities.SemanticTokensProvider = &SemanticTokensOptions{}
+		}
+		// if self.TextDocumentSemanticTokensFullDelta != nil {
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full = &SemanticDelta{}
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full.(*SemanticDelta).Delta = &True
+		// } else {
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full = &Or_SemanticTokensOptions_full{Value: true}
+		// }
+	}
+
+	if h.TextDocumentSemanticTokensRange != nil {
+		if _, ok := capabilities.SemanticTokensProvider.(*SemanticTokensOptions); !ok {
+			capabilities.SemanticTokensProvider = &SemanticTokensOptions{}
+		}
+		capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Range = &Or_SemanticTokensOptions_range{Value: true}
+	}
+
+	// TODO: self.TextDocumentSemanticTokensRefresh?
+
+	if h.TextDocumentMoniker != nil {
+		capabilities.MonikerProvider = &Or_ServerCapabilities_monikerProvider{Value: true}
+	}
+
+	if h.WorkspaceSymbol != nil {
+		capabilities.WorkspaceSymbolProvider = &Or_ServerCapabilities_workspaceSymbolProvider{Value: true}
+	}
+	//
+	// if self.WorkspaceDidCreateFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidCreate = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceWillCreateFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillCreate = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceDidRenameFiles != nil {
+	// 	capabilities.RenameProvider = true
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidRename = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceWillRenameFiles != nil {
+	// 	capabilities.RenameProvider = true
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillRename = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+
+	// if self.WorkspaceDidDeleteFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidDelete = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+
+	// if self.WorkspaceWillDeleteFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillDelete = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
 
 	return capabilities
 }
 
-func hasHandler(handlerValue reflect.Value, fieldName string) bool { // fieldName should be a Handler* const
-	field := handlerValue.FieldByName(fieldName)
-	return field.IsValid() && !field.IsNil()
-}
 
-func setCapabilityField(capValue reflect.Value, fieldName string, value any) { // fieldName should be a Capability* const
-	field := capValue.FieldByName(fieldName)
-	if field.IsValid() && field.CanSet() {
-		field.Set(reflect.ValueOf(value))
-	}
-}
+func (h *Handler_317) CreateServerCapabilities() ServerCapabilities {
+	var capabilities ServerCapabilities
 
-func setTextDocumentSyncOption(capValue reflect.Value, optionName string, value any) { // optionName should be a Capability* const
-	syncField := capValue.FieldByName(CapabilityTextDocumentSync)
-	if !syncField.IsValid() || !syncField.CanSet() {
-		return
-	}
-
-	// Check if it's already a pointer to TextDocumentSyncOptions
-	if syncField.Kind() == reflect.Interface {
-		if syncField.IsNil() || syncField.Elem().Type().Name() != "TextDocumentSyncOptions" {
-			syncOptions := &TextDocumentSyncOptions{}
-			syncField.Set(reflect.ValueOf(syncOptions))
+	if (h.TextDocumentDidOpen != nil) || (h.TextDocumentDidClose != nil) {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).OpenClose = true
+	}
 
-		// Get the actual struct
-		syncStruct := syncField.Elem().Elem()
-		optionField := syncStruct.FieldByName(optionName)
-		if optionField.IsValid() && optionField.CanSet() {
-			optionField.Set(reflect.ValueOf(value))
+	if h.TextDocumentDidChange != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
-	}
-}
-
-func setSemanticTokensOption(capValue reflect.Value, handlerValue reflect.Value) {
-	providerField := capValue.FieldByName(CapabilitySemanticTokensProvider)
-	if !providerField.IsValid() || !providerField.CanSet() {
-		return
+		// This can be overriden to TextDocumentSyncKindFull
+		value := Incremental
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).Change = value
 	}
 
-	if providerField.Kind() == reflect.Interface {
-		if providerField.IsNil() || providerField.Elem().Type().Name() != "SemanticTokensOptions" {
-			semanticOptions := &SemanticTokensOptions{}
-			providerField.Set(reflect.ValueOf(semanticOptions))
+	if h.TextDocumentWillSave != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).WillSave = true
+	}
 
-		semanticStruct := providerField.Elem().Elem()
-		fullField := semanticStruct.FieldByName(CapabilityFull)
-
-		if hasHandler(handlerValue, HandlerTextDocumentSemanticTokensFullDelta) {
-			delta := &SemanticDelta{Delta: &True}
-			fullField.Set(reflect.ValueOf(delta))
-		} else {
-			fullField.Set(reflect.ValueOf(&True))
+	if h.TextDocumentWillSaveWaitUntil != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
-	}
-}
-
-func setSemanticTokensRangeOption(capValue reflect.Value) {
-	providerField := capValue.FieldByName(CapabilitySemanticTokensProvider)
-	if !providerField.IsValid() || !providerField.CanSet() {
-		return
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).WillSaveWaitUntil = true
 	}
 
-	if providerField.Kind() == reflect.Interface {
-		if providerField.IsNil() || providerField.Elem().Type().Name() != "SemanticTokensOptions" {
-			semanticOptions := &SemanticTokensOptions{}
-			providerField.Set(reflect.ValueOf(semanticOptions))
+	if h.TextDocumentDidSave != nil {
+		if _, ok := capabilities.TextDocumentSync.(*TextDocumentSyncOptions); !ok {
+			capabilities.TextDocumentSync = &TextDocumentSyncOptions{}
 		}
+		capabilities.TextDocumentSync.(*TextDocumentSyncOptions).Save = &SaveOptions{IncludeText: true}
+	}
 
-		semanticStruct := providerField.Elem().Elem()
-		rangeField := semanticStruct.FieldByName(CapabilityRange)
-		if rangeField.IsValid() && rangeField.CanSet() {
-			rangeField.Set(reflect.ValueOf(&True))
+	if h.TextDocumentCompletion != nil {
+		capabilities.CompletionProvider = &CompletionOptions{}
+	}
+
+	if h.TextDocumentHover != nil {
+		capabilities.HoverProvider = &Or_ServerCapabilities_hoverProvider{Value: true}
+	}
+
+	if h.TextDocumentSignatureHelp != nil {
+		capabilities.SignatureHelpProvider = &SignatureHelpOptions{}
+	}
+
+	if h.TextDocumentDeclaration != nil {
+		capabilities.DeclarationProvider = &Or_ServerCapabilities_declarationProvider{Value: true}
+	}
+
+	if h.TextDocumentDefinition != nil {
+		capabilities.DefinitionProvider = &Or_ServerCapabilities_definitionProvider{Value: true}
+	}
+
+	if h.TextDocumentTypeDefinition != nil {
+		capabilities.TypeDefinitionProvider = &Or_ServerCapabilities_typeDefinitionProvider{Value: true}
+	}
+
+	if h.TextDocumentImplementation != nil {
+		capabilities.ImplementationProvider = &Or_ServerCapabilities_implementationProvider{Value: true}
+	}
+
+	if h.TextDocumentReferences != nil {
+		capabilities.ReferencesProvider = &Or_ServerCapabilities_referencesProvider{Value: true}
+	}
+
+	if h.TextDocumentDocumentHighlight != nil {
+		capabilities.DocumentHighlightProvider = &Or_ServerCapabilities_documentHighlightProvider{Value: true}
+	}
+
+	if h.TextDocumentDocumentSymbol != nil {
+		capabilities.DocumentSymbolProvider = &Or_ServerCapabilities_documentSymbolProvider{Value: true}
+	}
+
+	if h.TextDocumentCodeAction != nil {
+		capabilities.CodeActionProvider = true
+	}
+
+	if h.TextDocumentCodeLens != nil {
+		capabilities.CodeLensProvider = &CodeLensOptions{}
+	}
+
+	if h.TextDocumentDocumentLink != nil {
+		capabilities.DocumentLinkProvider = &DocumentLinkOptions{}
+	}
+
+	if h.TextDocumentDocumentColor != nil {
+		capabilities.ColorProvider = &Or_ServerCapabilities_colorProvider{Value: true}
+	}
+
+	if h.TextDocumentFormatting != nil {
+		capabilities.DocumentFormattingProvider = &Or_ServerCapabilities_documentFormattingProvider{Value: true}
+	}
+
+	if h.TextDocumentRangeFormatting != nil {
+		capabilities.DocumentRangeFormattingProvider = &Or_ServerCapabilities_documentRangeFormattingProvider{Value: true}
+	}
+
+	if h.TextDocumentOnTypeFormatting != nil {
+		capabilities.DocumentOnTypeFormattingProvider = &DocumentOnTypeFormattingOptions{}
+	}
+
+	if h.TextDocumentRename != nil {
+		capabilities.RenameProvider = true
+	}
+
+	if h.TextDocumentFoldingRange != nil {
+		capabilities.FoldingRangeProvider = &Or_ServerCapabilities_foldingRangeProvider{Value: true}
+	}
+
+	if h.WorkspaceExecuteCommand != nil {
+		capabilities.ExecuteCommandProvider = &ExecuteCommandOptions{}
+	}
+
+	if h.TextDocumentSelectionRange != nil {
+		capabilities.SelectionRangeProvider = &Or_ServerCapabilities_selectionRangeProvider{Value: true}
+	}
+
+	if h.TextDocumentLinkedEditingRange != nil {
+		capabilities.LinkedEditingRangeProvider = &Or_ServerCapabilities_linkedEditingRangeProvider{Value: true}
+	}
+
+	if h.TextDocumentPrepareCallHierarchy != nil {
+		capabilities.CallHierarchyProvider = &Or_ServerCapabilities_callHierarchyProvider{Value: true}
+	}
+
+	if h.TextDocumentSemanticTokensFull != nil {
+		if _, ok := capabilities.SemanticTokensProvider.(*SemanticTokensOptions); !ok {
+			capabilities.SemanticTokensProvider = &SemanticTokensOptions{}
 		}
-	}
-}
-
-func setFileOperationCapability(capValue reflect.Value, operationType string) { // operationType should be a FileOp* const
-	workspaceField := capValue.FieldByName(CapabilityWorkspace)
-	if !workspaceField.IsValid() || !workspaceField.CanSet() {
-		return
-	}
-
-	if workspaceField.IsNil() {
-		workspace := &ServerCapabilitiesWorkspace{}
-		workspaceField.Set(reflect.ValueOf(workspace))
+		// if self.TextDocumentSemanticTokensFullDelta != nil {
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full = &SemanticDelta{}
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full.(*SemanticDelta).Delta = &True
+		// } else {
+		// 	capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Full = &Or_SemanticTokensOptions_full{Value: true}
+		// }
 	}
 
-	fileOpsField := workspaceField.Elem().FieldByName(CapabilityFileOperations)
-	if fileOpsField.IsNil() {
-		fileOps := &ServerCapabilitiesWorkspaceFileOperations{}
-		fileOpsField.Set(reflect.ValueOf(fileOps))
-	}
-
-	operationField := fileOpsField.Elem().FieldByName(operationType)
-	if operationField.IsValid() && operationField.CanSet() {
-		registrationOptions := &FileOperationRegistrationOptions{
-			Filters: []FileOperationFilter{},
+	if h.TextDocumentSemanticTokensRange != nil {
+		if _, ok := capabilities.SemanticTokensProvider.(*SemanticTokensOptions); !ok {
+			capabilities.SemanticTokensProvider = &SemanticTokensOptions{}
 		}
-		operationField.Set(reflect.ValueOf(registrationOptions))
+		capabilities.SemanticTokensProvider.(*SemanticTokensOptions).Range = &Or_SemanticTokensOptions_range{Value: true}
 	}
+
+	// TODO: self.TextDocumentSemanticTokensRefresh?
+
+	if h.TextDocumentMoniker != nil {
+		capabilities.MonikerProvider = &Or_ServerCapabilities_monikerProvider{Value: true}
+	}
+
+	if h.WorkspaceSymbol != nil {
+		capabilities.WorkspaceSymbolProvider = &Or_ServerCapabilities_workspaceSymbolProvider{Value: true}
+	}
+	//
+	// if self.WorkspaceDidCreateFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidCreate = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceWillCreateFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillCreate = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceDidRenameFiles != nil {
+	// 	capabilities.RenameProvider = true
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidRename = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+	//
+	// if self.WorkspaceWillRenameFiles != nil {
+	// 	capabilities.RenameProvider = true
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillRename = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+
+	// if self.WorkspaceDidDeleteFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.DidDelete = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+
+	// if self.WorkspaceWillDeleteFiles != nil {
+	// 	if capabilities.Workspace == nil {
+	// 		capabilities.Workspace = &ServerCapabilitiesWorkspace{}
+	// 	}
+	// 	if capabilities.Workspace.FileOperations == nil {
+	// 		capabilities.Workspace.FileOperations = &ServerCapabilitiesWorkspaceFileOperations{}
+	// 	}
+	// 	capabilities.Workspace.FileOperations.WillDelete = &FileOperationRegistrationOptions{
+	// 		Filters: []FileOperationFilter{},
+	// 	}
+	// }
+
+	return capabilities
 }

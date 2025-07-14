@@ -9,7 +9,7 @@ type Handler_317 struct {
 
 	// General Messages
 	Exit        ContextOnlyFunc
-	Initialize  RequestFunc[InitializeParams_316, InitializeResult_316]
+	Initialize  RequestFunc[InitializeParams, InitializeResult]
 	Initialized NotificationFunc[InitializedParams]
 	SetTrace    NotificationFunc[SetTraceParams]
 	Shutdown    ContextOnlyFunc
