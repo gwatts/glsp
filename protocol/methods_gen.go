@@ -282,6 +282,10 @@ const (
 	// @since 3.17.0
 	MethodWorkspaceSymbolResolve = LSPMethod("workspaceSymbol/resolve")
 
+	// The `workspace/textDocumentContent` request is sent from the client to the server to request the content of a text document. @since 3.18.0 @proposed
+	// @since 3.18.0
+	MethodWorkspaceTextDocumentContent = LSPMethod("workspace/textDocumentContent")
+
 	// The will create files request is sent from the client to the server before files are actually created as long as the creation is triggered from within the client. The request can return a `WorkspaceEdit` which will be applied to workspace before the files are created. Hence the `WorkspaceEdit` can not manipulate the content of the file to be created. @since 3.16.0
 	// @since 3.16.0
 	MethodWorkspaceWillCreateFiles = LSPMethod("workspace/willCreateFiles")
@@ -341,7 +345,7 @@ const (
 	// @since 3.16.0
 	ServerWorkspaceCodeLensRefresh = LSPMethod("workspace/codeLens/refresh")
 
-	// The 'workspace/configuration' request is sent from the server to the client to fetch a certain configuration setting. This pull model replaces the old push model where the client signaled configuration change via an event. If the server still needs to react to configuration changes (since the server caches the result of `workspace/configuration` requests) the server should register for an empty configuration change event and empty the cache if such an event is received.
+	// The 'workspace/configuration' request is sent from the server to the client to fetch a certain configuration setting. This pull model replaces the old push model were the client signaled configuration change via an event. If the server still needs to react to configuration changes (since the server caches the result of `workspace/configuration` requests) the server should register for an empty configuration change event and empty the cache if such an event is received.
 	// @since <3.16.0
 	ServerWorkspaceConfiguration = LSPMethod("workspace/configuration")
 
@@ -361,6 +365,10 @@ const (
 
 	// @since 3.16.0
 	ServerWorkspaceSemanticTokensRefresh = LSPMethod("workspace/semanticTokens/refresh")
+
+	// The `workspace/textDocumentContent` request is sent from the server to the client to refresh the content of a specific text document. @since 3.18.0 @proposed
+	// @since 3.18.0
+	ServerWorkspaceTextDocumentContentRefresh = LSPMethod("workspace/textDocumentContent/refresh")
 
 	// The `workspace/workspaceFolders` is sent from the server to the client to fetch the open workspace folders.
 	// @since <3.16.0
