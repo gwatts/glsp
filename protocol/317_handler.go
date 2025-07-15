@@ -75,5 +75,11 @@ type Handler_317 struct {
 	TextDocumentSignatureHelp           RequestFunc[SignatureHelpParams, SignatureHelp]
 	TextDocumentTypeDefinition          RequestFunc[TypeDefinitionParams, []Location]
 
+	WorkspaceDiagnostic     RequestFunc[WorkspaceDiagnosticParams, WorkspaceDiagnosticReport]
+	TextDocumentInlineValue RequestFunc[InlineValueParams, []InlineValue]
+	TextDocumentInlayHint   RequestFunc[InlayHintParams, []InlayHint]
+	InlayHintResolve        RequestFunc[InlayHint, InlayHint]
+	WorkspaceSymbolResolve  RequestFunc[SymbolInformation, SymbolInformation]
+
 	common_handler
 }

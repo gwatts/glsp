@@ -7,6 +7,11 @@ import (
 // Handler names
 const (
 	HandlerTextDocumentDidOpen                 = "TextDocumentDidOpen"
+	HandlerTextDocumentInlineValue             = "TextDocumentInlineValue"
+	HandlerTextDocumentInlayHint               = "TextDocumentInlayHint"
+	HandlerTextDocumentInlayHintResolve        = "TextDocumentInlayHintResolve"
+	HandlerWorkspaceDiagnostic                 = "WorkspaceDiagnostic"
+	HandlerWorkspaceSymbolResolve              = "WorkspaceSymbolResolve"
 	HandlerTextDocumentDidClose                = "TextDocumentDidClose"
 	HandlerTextDocumentDidChange               = "TextDocumentDidChange"
 	HandlerTextDocumentWillSave                = "TextDocumentWillSave"
@@ -88,6 +93,15 @@ const (
 	CapabilityRange                            = "Range"
 	CapabilityWorkspace                        = "Workspace"
 	CapabilityFileOperations                   = "FileOperations"
+
+	// LSP 3.17+ capabilities
+	CapabilityClientRegisterCapability       = "ClientRegisterCapability"
+	CapabilityClientUnregisterCapability     = "ClientUnregisterCapability"
+	CapabilityWorkspaceDiagnostic            = "WorkspaceDiagnostic"
+	CapabilityInlineValueProvider            = "InlineValueProvider"
+	CapabilityInlayHintProvider              = "InlayHintProvider"
+	CapabilityInlayHintResolveProvider       = "InlayHintResolveProvider"
+	CapabilityWorkspaceSymbolResolveProvider = "WorkspaceSymbolResolveProvider"
 )
 
 // File operation types
@@ -422,6 +436,25 @@ func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
 			field.Set(reflect.ValueOf(diagnosticOptions))
 		}
 	}
+
+	if hasHandler(handlerValue, HandlerTextDocumentInlineValue) {
+		setCapabilityField(capValue, CapabilityInlineValueProvider, true)
+	}
+	if hasHandler(handlerValue, HandlerTextDocumentInlayHint) {
+		setCapabilityField(capValue, CapabilityInlayHintProvider, true)
+	}
+	if hasHandler(handlerValue, HandlerTextDocumentInlayHintResolve) {
+		setCapabilityField(capValue, CapabilityInlayHintResolveProvider, true)
+	}
+	if hasHandler(handlerValue, HandlerWorkspaceDiagnostic) {
+		setCapabilityField(capValue, CapabilityWorkspaceDiagnostic, true)
+	}
+	if hasHandler(handlerValue, HandlerWorkspaceSymbolResolve) {
+		setCapabilityField(capValue, CapabilityWorkspaceSymbolResolveProvider, true)
+	}
+
+	// ClientRegisterCapability
+	// ClientUnregisterCapability
 
 	return capabilities
 }
