@@ -7,6 +7,11 @@ import (
 // Handler names
 const (
 	HandlerTextDocumentDidOpen                 = "TextDocumentDidOpen"
+	HandlerTextDocumentInlineCompletion        = "TextDocumentInlineCompletion"
+	HandlerNotebookDocumentDidChange           = "NotebookDocumentDidChange"
+	HandlerNotebookDocumentDidClose            = "NotebookDocumentDidClose"
+	HandlerNotebookDocumentDidOpen             = "NotebookDocumentDidOpen"
+	HandlerNotebookDocumentDidSave             = "NotebookDocumentDidSave"
 	HandlerTextDocumentInlineValue             = "TextDocumentInlineValue"
 	HandlerTextDocumentInlayHint               = "TextDocumentInlayHint"
 	HandlerTextDocumentInlayHintResolve        = "TextDocumentInlayHintResolve"
@@ -102,6 +107,10 @@ const (
 	CapabilityInlayHintProvider              = "InlayHintProvider"
 	CapabilityInlayHintResolveProvider       = "InlayHintResolveProvider"
 	CapabilityWorkspaceSymbolResolveProvider = "WorkspaceSymbolResolveProvider"
+
+	// LSP 3.18+ capabilities
+	CapabilityInlineCompletionProvider = "InlineCompletionProvider"
+	CapabilityNotebookDocumentSync     = "NotebookDocumentSync"
 )
 
 // File operation types
@@ -115,7 +124,7 @@ const (
 )
 
 type Handlers interface {
-	Handler_316 | Handler_317
+	Handler_316 | Handler_317 | Handler_318
 }
 
 func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
@@ -435,6 +444,14 @@ func CreateServerCapabilities[H Handlers](handler *H) ServerCapabilities {
 			}
 			field.Set(reflect.ValueOf(diagnosticOptions))
 		}
+	}
+
+	// LSP 3.18 specific
+	if hasHandler(handlerValue, HandlerTextDocumentInlineCompletion) {
+		setCapabilityField(capValue, CapabilityInlineCompletionProvider, true)
+	}
+	if hasHandler(handlerValue, HandlerNotebookDocumentDidChange) || hasHandler(handlerValue, HandlerNotebookDocumentDidClose) || hasHandler(handlerValue, HandlerNotebookDocumentDidOpen) || hasHandler(handlerValue, HandlerNotebookDocumentDidSave) {
+		setCapabilityField(capValue, CapabilityNotebookDocumentSync, true)
 	}
 
 	if hasHandler(handlerValue, HandlerTextDocumentInlineValue) {
