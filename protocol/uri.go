@@ -67,45 +67,75 @@ func (uri *DocumentURI) UnmarshalText(data []byte) (err error) {
 }
 
 // Clean returns the cleaned uri by triggering filepath.Clean underlying.
+// Only works for file URIs; returns the original URI unchanged for other schemes.
 func (uri DocumentURI) Clean() DocumentURI {
-	return URIFromPath(filepath.Clean(uri.Path()))
+	if !uri.IsFile() {
+		return uri
+	}
+	if path, err := uri.FilePath(); err == nil {
+		return URIFromPath(filepath.Clean(path))
+	}
+	return uri
 }
 
 // Path returns the file path for the given URI.
 //
 // DocumentURI("").Path() returns the empty string.
 //
-// Path panics if called on a URI that is not a valid filename.
+// Path panics if called on a URI that is not a valid file URI.
+// Use FilePath() for error handling instead of panicking.
 func (uri DocumentURI) Path() string {
-	filename, err := filename(uri)
+	path, err := uri.FilePath()
 	if err != nil {
-		// e.g. ParseRequestURI failed.
-		//
-		// This can only affect DocumentURIs created by
-		// direct string manipulation; all DocumentURIs
-		// received from the client pass through
-		// ParseRequestURI, which ensures validity.
+		// Maintain backwards compatibility by panicking
 		panic(err)
 	}
-	return filepath.FromSlash(filename)
+	return path
+}
+
+// FilePath returns the file path for the given URI with error handling.
+// Returns an error if the URI is not a file:// URI.
+//
+// DocumentURI("").FilePath() returns ("", nil).
+func (uri DocumentURI) FilePath() (string, error) {
+	if !uri.IsFile() {
+		return "", fmt.Errorf("FilePath() only supported for file URIs, got scheme: %s", uri.Scheme())
+	}
+
+	filename, err := filename(uri)
+	if err != nil {
+		return "", err
+	}
+	return filepath.FromSlash(filename), nil
 }
 
 // Base returns the base name of the file path of the given URI.
+// Returns empty string for non-file URIs.
 func (uri DocumentURI) Base() string {
-	return filepath.Base(uri.Path())
+	if path, err := uri.FilePath(); err == nil {
+		return filepath.Base(path)
+	}
+	return ""
 }
 
 // Dir returns the URI for the directory containing the receiver.
+// Returns empty DocumentURI for non-file URIs.
 func (uri DocumentURI) Dir() DocumentURI {
+	if !uri.IsFile() {
+		return ""
+	}
 	// This function could be more efficiently implemented by avoiding any call
 	// to Path(), but at least consolidates URI manipulation.
 	return URIFromPath(uri.DirPath())
 }
 
-// DirPath returns the file path to the directory containing this URI, which
-// must be a file URI.
+// DirPath returns the file path to the directory containing this URI.
+// Returns empty string for non-file URIs.
 func (uri DocumentURI) DirPath() string {
-	return filepath.Dir(uri.Path())
+	if path, err := uri.FilePath(); err == nil {
+		return filepath.Dir(path)
+	}
+	return ""
 }
 
 // Encloses reports whether uri's path, considered as a sequence of segments,
@@ -117,6 +147,46 @@ func (uri DocumentURI) DirPath() string {
 // Location returns the Location for the specified range of this URI's file.
 func (uri DocumentURI) Location(rng Range) Location {
 	return Location{URI: uri, Range: rng}
+}
+
+// Scheme returns the URI scheme (e.g., "file", "https", "vscode-vfs").
+// Returns "file" for empty URIs or URIs without explicit schemes (backwards compatibility).
+func (uri DocumentURI) Scheme() string {
+	if uri == "" {
+		return fileScheme
+	}
+
+	s := string(uri)
+	if idx := strings.Index(s, "://"); idx > 0 {
+		return s[:idx]
+	}
+
+	// No scheme found, assume it's a file path
+	return fileScheme
+}
+
+// IsFile returns true if this is a file:// URI or has no explicit scheme.
+func (uri DocumentURI) IsFile() bool {
+	return uri.Scheme() == fileScheme
+}
+
+// URL parses the DocumentURI into a *url.URL.
+// For backwards compatibility, URIs without schemes are treated as file paths.
+func (uri DocumentURI) URL() (*url.URL, error) {
+	if uri == "" {
+		return &url.URL{Scheme: fileScheme}, nil
+	}
+
+	s := string(uri)
+
+	// If no scheme is present, treat as a file path
+	if !strings.Contains(s, "://") {
+		// Convert file path to file:// URI
+		fileURI := URIFromPath(s)
+		return url.Parse(string(fileURI))
+	}
+
+	return url.Parse(s)
 }
 
 func filename(uri DocumentURI) (string, error) {
@@ -164,17 +234,39 @@ slow:
 }
 
 // ParseDocumentURI interprets a string as a DocumentURI, applying VS
-// Code workarounds; see [DocumentURI.UnmarshalText] for details.
-// If "s" is a file name, use [URIFromPath] instead.
+// Code workarounds for file:// URIs; see [DocumentURI.UnmarshalText] for details.
+//
+// For backwards compatibility:
+// - If "s" has no scheme, it's treated as a file path and converted using URIFromPath
+// - If "s" is a file:// URI, VS Code workarounds are applied
+// - Other URI schemes are parsed as-is
 func ParseDocumentURI(s string) (DocumentURI, error) {
 	if s == "" {
 		return "", nil
 	}
 
-	if !strings.HasPrefix(s, "file://") {
-		return "", fmt.Errorf("DocumentURI scheme is not 'file': %s", s)
+	// Check if it's a URI with a scheme
+	if idx := strings.Index(s, "://"); idx > 0 {
+		scheme := s[:idx]
+
+		// Apply VS Code workarounds only for file:// URIs
+		if scheme == fileScheme {
+			return parseFileDocumentURI(s)
+		}
+
+		// For non-file URIs, validate and return as-is
+		if _, err := url.Parse(s); err != nil {
+			return "", fmt.Errorf("invalid URI: %w", err)
+		}
+		return DocumentURI(s), nil
 	}
 
+	// No scheme found - treat as file path for backwards compatibility
+	return URIFromPath(s), nil
+}
+
+// parseFileDocumentURI handles file:// URIs with VS Code workarounds
+func parseFileDocumentURI(s string) (DocumentURI, error) {
 	// VS Code sends URLs with only two slashes,
 	// which are invalid. golang/go#39789.
 	if !strings.HasPrefix(s, "file:///") {
